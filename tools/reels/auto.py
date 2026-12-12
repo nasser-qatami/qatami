@@ -121,7 +121,7 @@ def edge_check(out, dur, q_first, q_last, muq, src=None, s0=0.0):
     if not A: return False, "medium heard nothing at the start", dur
     if muq:
         if A[0][1] > 4.5: return False, f"first word late ({A[0][1]}s)", dur
-    elif sim(A[0][0], q_first) < 0.6 or A[0][1] > 0.7:
+    elif (max(sim(A[0][0], q_first), sim(A[0][0] + (A[1][0] if len(A) > 1 else ""), q_first), (1.0 if len(norm(A[0][0])) >= 2 and norm(q_first).startswith(norm(A[0][0])) else 0)) < 0.6) or A[0][1] > 0.7:   # 'يا أيها' is heard as two words but written as one
         return False, f"starts with '{A[0][0]}' at {A[0][1]}s, ayah starts '{q_first}'", dur
     B = words_m(out, max(0, dur - 20), min(dur, 20) + 1)
     j = max([i for i, w in enumerate(B) if sim(w[0], q_last) >= 0.6], default=None)
