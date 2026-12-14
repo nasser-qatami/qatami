@@ -136,7 +136,7 @@ button.row:active{background:#f6f3ec}
  <div class="grp" style="margin-top:10px">
   <div class="lrow" id="friRow" role="button" tabindex="0"><span class="tile" style="background:#e6f0e9;color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11M9 21v-6h6v6"/></svg></span><span class="tx"><b>منبه الجمعة</b><span class="s" id="friS"></span></span><input type="checkbox" class="sw" id="friOn" aria-label="منبه الجمعة"></div>
   <button class="lrow" type="button" id="homeBtn"><span class="tile" style="background:#efe7f7;color:#6b3fa0"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M12 18h.01"/></svg></span><span class="tx"><b>أضفه للشاشة الرئيسية</b><span class="s">يفتح مثل التطبيق بضغطة</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-  <button class="lrow" type="button" id="calBtn"><span class="tile" style="background:#e2e9f8;color:#2f4f9c"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><b>منبهات التقويم</b><span class="s">ملف واحد لمدة ٣ أشهر، بدون اختصارات</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button class="lrow" type="button" id="calBtn" hidden><span class="tile" style="background:#e2e9f8;color:#2f4f9c"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><b>منبهات التقويم</b><span class="s">ملف واحد لمدة ٣ أشهر، بدون اختصارات</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <button class="lrow" type="button" id="armBtn" hidden><span class="tile" style="background:#fde8dc;color:#c4612b"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="tx"><b id="armT">تنبيه داخل الموقع</b><span class="s" id="armS">يرن وهذي الصفحة مفتوحة</span></span><span class="v" id="armV">تفعيل</span></button>
  </div>
 </section>
@@ -702,7 +702,7 @@ if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>
 }
 
 /* auto-update: when a newer copy is published, load it */
-const APPV='7';
+const APPV='8';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
