@@ -229,7 +229,7 @@ details.grp summary::-webkit-details-marker{display:none}
   <div class="opts" id="xOffs"></div>
   <div class="cp" style="margin:4px 14px 14px"><input id="xTime" type="time" dir="ltr" aria-label="وقت المنبه" style="min-width:110px;font-size:18px;font-weight:700;text-align:center"><a class="btn g" id="xGo" href="#" style="margin:0;padding:10px 16px;white-space:nowrap;flex:none;width:auto">أضف لليوم</a></div>
  </div>
- <p class="note">يرن مرة وحدة بس، والتحديث الليلي ما يلمسه. يحتاج اختصار «منبه مواقيت» (الخطوة ٥ في طريقة التركيب).</p>
+ <p class="note">يرن مرة وحدة بس، والتحديث الليلي ما يلمسه. يحتاج اختصار «MawaqitAlarm» (الخطوة ٥ في طريقة التركيب).</p>
  <div class="more"><button type="button" id="pTest">جرّب التنبيه بعد دقيقة</button></div>
 </div>
 
@@ -449,7 +449,7 @@ function fillP(){
  $('pNote').innerHTML=a.on?'يرن اليوم الساعة <b class="n">'+hm(new Date(+T[pk]+a.off*60000),c.tz)+'</b>، ويتعدّل كل يوم مع وقت الأذان':'المنبه مقفل لهذي الصلاة';
 }
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
-function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('منبه مواقيت')+'&input=text&text='+encodeURIComponent(t)}
+function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
 function openP(k){pk=k;fillP();fillX();show('pSheet')}
 function changed(){save();rows();iosGuide();cur=null;tick()}
@@ -511,7 +511,7 @@ function iosGuide(){
   ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li><li>شغّل «مواقيت» مرة، وإذا سألك اضغط <b>«الحذف دائمًا»</b>.</li></ol>`],
   ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم ✓</li></ol>`]
 ,
-  ['منبه لليوم بس (اختياري)',`<ol><li>الاختصارات ← <b>+</b> وسمّه بالضبط <b>منبه مواقيت</b>.</li><li>أضف <b>«إنشاء منبه»</b>: الوقت ← <b>«مدخل الاختصار»</b>، والاسم اكتب <b>اليوم</b>.</li><li>بعدها من أي صلاة: «منبه زيادة لليوم بس» ← <b>أضف لليوم</b>.</li></ol>`]
+  ['منبه لليوم بس (اختياري)',`<ol><li>الاختصارات ← <b>+</b> وسمّه بالضبط <b>MawaqitAlarm</b> (بالإنجليزي).</li><li>أضف <b>«إنشاء منبه»</b>: الوقت ← <b>«مدخل الاختصار»</b>، والاسم اكتب <b>اليوم</b>.</li><li>بعدها من أي صلاة: «منبه زيادة لليوم بس» ← <b>أضف لليوم</b>.</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
  $('iOk').hidden=!(iDone[3]);
