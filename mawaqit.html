@@ -243,6 +243,25 @@ details.grp summary::-webkit-details-marker{display:none}
 .alc.off:only-child{text-decoration:none}
 .stt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;font-size:13px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
 .stb{grid-column:1/-1;display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
+
+.phd{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
+.phd>div{flex:1}.phd h3{margin:0;font-size:24px;line-height:1.2}.phd p{margin:0;font-size:13px;color:var(--mut)}
+.phd .tile{width:48px;height:48px;border-radius:15px}
+.pl{font-size:13px;font-weight:600;color:var(--mut);padding:12px 14px 0}
+.opts.hsc{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 14px 12px;gap:7px;scroll-snap-type:x proximity}
+.opts.hsc::-webkit-scrollbar{display:none}
+.opts.hsc button{flex:none;min-width:74px;min-height:52px;padding:6px 10px;border-radius:13px;font-size:13.5px;scroll-snap-align:start}
+.opts button[aria-pressed="true"]{background:var(--g)!important;color:#fff!important;border-color:var(--g)!important}
+.opts button[aria-pressed="true"] small{color:#ffffffcc!important}
+.opts button:disabled{opacity:.4}
+.pg .pl+.opts{border-bottom:1px solid var(--line)}
+.pn{margin:0;padding:10px 14px 12px;font-size:12.5px;color:var(--mut)}
+.adv{margin-top:10px}
+.adv summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv[open] summary .chev{transform:rotate(-90deg)}
+.adv .pl{border-top:1px solid var(--line)}
+#pSheet .two{margin-top:12px}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
 .sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
 .sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
@@ -274,29 +293,21 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="pSheet" role="dialog" aria-modal="true" aria-labelledby="pT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" id="pTile"></span><h3 id="pT"></h3><p id="pSub"></p></div>
- <div class="grp">
-  <label class="row" style="cursor:pointer"><span class="tx"><span class="nm">المنبه</span><span class="sb">ينطبق كل يوم تلقائياً</span></span><input type="checkbox" class="sw" id="pOn"></label>
-  <div style="border-top:1px solid var(--line)"><div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">الأذان عندك يتأخر أو يتقدّم؟ (مثلاً مسجدك يأذن بعد الحساب بدقيقتين)</div><div class="opts" id="pAdj"></div></div>
-  <div style="border-top:1px solid var(--line)"><div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">متى يرن؟</div><div class="opts" id="pOffs"></div></div>
+ <div class="phd"><span class="tile" id="pTile"></span><div><h3 id="pT"></h3><p id="pSub"></p></div><input type="checkbox" class="sw" id="pOn" aria-label="المنبه"></div>
+ <div class="grp pg">
+  <div class="pl">متى يرن؟</div><div class="opts hsc" id="pOffs"></div>
+  <div class="pl">منبه إضافي كل يوم</div><div class="opts hsc" id="bOffs"></div>
+  <p class="pn" id="pNote"></p>
  </div>
- <p class="note" id="pNote"></p>
- <div class="grp" style="margin-bottom:12px">
-  <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">إيقاف مؤقت (مثلًا وأنت مسافر)</div>
-  <div class="opts" id="pPause"></div>
- </div>
- <div class="grp" style="margin-bottom:12px">
-  <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">منبه داعم كل يوم (تقدر تختار أكثر من واحد)</div>
-  <div class="opts" id="bOffs"></div>
- </div>
- <div class="two"><button class="btn l" id="pAll" type="button">طبّق على الكل</button><button class="btn k" id="pDone" type="button">تم</button></div>
- <div class="grp" style="margin-top:12px">
-  <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">منبه زيادة لليوم بس</div>
-  <div class="opts" id="xOffs"></div>
-  <div class="cp" style="margin:4px 14px 14px"><input id="xTime" type="time" dir="ltr" aria-label="وقت المنبه" style="min-width:110px;font-size:18px;font-weight:700;text-align:center"><a class="btn g" id="xGo" href="#" style="margin:0;padding:10px 16px;white-space:nowrap;flex:none;width:auto">أضف لليوم</a></div>
- </div>
- <p class="note">يرن مرة وحدة بس، والتحديث الليلي ما يلمسه. يحتاج اختصار «MawaqitAlarm» (في طريقة التركيب).</p>
- <div class="more"><button type="button" id="pTest">جرّب التنبيه بعد دقيقة</button></div>
+ <details class="grp adv">
+  <summary>خيارات أكثر<svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></summary>
+  <div class="pl">إيقاف مؤقت</div><div class="opts hsc" id="pPause"></div>
+  <div class="pl">مسجدك يأذن قبل الحساب أو بعده؟</div><div class="opts hsc" id="pAdj"></div>
+  <div class="pl">منبه لليوم بس</div><div class="opts hsc" id="xOffs"></div>
+  <div class="cp" style="margin:0 14px 14px"><input id="xTime" type="time" dir="ltr" aria-label="وقت المنبه" style="min-width:110px;font-size:18px;font-weight:700;text-align:center"><a class="btn g" id="xGo" href="#" style="margin:0;padding:10px 16px;white-space:nowrap;flex:none;width:auto">أضف</a></div>
+ </details>
+ <div class="two"><button class="btn l" id="pAll" type="button">نفسه لكل الصلوات</button><button class="btn k" id="pDone" type="button">تم</button></div>
+ <button type="button" id="pTest" hidden></button>
 </div>
 
 <div class="sheet" id="cSheet" role="dialog" aria-modal="true" aria-labelledby="cT">
@@ -545,12 +556,12 @@ function fillP(){
  $('pTile').className='tile t-'+pk;$('pTile').innerHTML=svg(IC[pk]);
  $('pT').textContent=pname(pk,day);$('pSub').textContent='الأذان '+hm(T[pk],c.tz)+' · '+c.n;
  $('pOn').checked=a.on;
- $('pOffs').innerHTML=OFFS.map(o=>`<button type="button" data-off="${o}" aria-pressed="${a.off===o}" ${a.on?'':'disabled'}>${o===0?'مع الأذان':'بعد '+o+' د'}<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');
- $('pNote').innerHTML=a.on?'يرن اليوم الساعة <b class="n">'+hm(new Date(+T[pk]+a.off*60000),c.tz)+'</b>، ويتعدّل كل يوم مع وقت الأذان':'المنبه مقفل لهذي الصلاة';
+ $('pOffs').innerHTML=OFFS.map(o=>`<button type="button" data-off="${o}" aria-pressed="${a.off===o}" ${a.on?'':'disabled'}>${o===0?'مع الأذان':'+'+o+' د'}<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');
+ $('pNote').innerHTML=a.on?'يرن الساعة <b class="n">'+[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).sort((x,y)=>x-y).map(o=>hm(new Date(+T[pk]+o*6e4),c.tz)).join('، ')+'</b>، ويتعدّل كل يوم مع الأذان':'المنبه مقفل لهذي الصلاة';
 }
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
-function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
+function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
 const SC={main:'https://www.icloud.com/shortcuts/6ad5bfcbc41c406fbf29c9ce281d198e',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
@@ -579,8 +590,8 @@ function apUpd(){
  $('iOk').hidden=!a}
 $('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)});
 function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
-function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
-$('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB()});
+function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>+${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
+$('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB();fillP()});
 function nextFri(){let o=day;for(let i=0;i<7;i++){const d=addDay(day,i);if(isFri(d))return{o:d,t:i?calc(d.y,d.m,d.d,city()):T}}return null}
 function friUpd(){const f=nextFri(),c=city(),tm=f?hm(new Date(+f.t.dhuhr-S.fri.before*6e4),c.tz):'';
  $('friOn').checked=S.fri.on;$('friS').textContent=S.fri.on?'قبل الأذان بـ '+S.fri.before+' د · الجمعة الجاية '+tm:'مقفل';
@@ -616,7 +627,7 @@ $('xOffs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(
 $('xTime').addEventListener('input',e=>{if(e.target.value)xLink(e.target.value)});
 $('pOn').addEventListener('change',e=>{S.al[pk].on=e.target.checked;buzz();changed();fillP();fillB();fillPause()});
 $('pOffs').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;S.al[pk].off=+b.dataset.off;S.al[pk].on=true;buzz();changed();fillP()});
-$('pAll').addEventListener('click',()=>{const a=S.al[pk];PR.forEach(p=>S.al[p.k]={on:a.on,off:a.off,ex:a.ex.slice()});buzz(20);changed();$('pAll').textContent='تم ✓';setTimeout(()=>$('pAll').textContent='طبّق على الكل',1400)});
+$('pAll').addEventListener('click',()=>{const a=S.al[pk];PR.forEach(p=>Object.assign(S.al[p.k],{on:a.on,off:a.off,ex:a.ex.slice()}));buzz(20);changed();$('pAll').textContent='تم ✓';setTimeout(()=>$('pAll').textContent='نفسه لكل الصلوات',1400)});
 $('pDone').addEventListener('click',hide);
 $('pTest').addEventListener('click',async()=>{
  await unlock();const k=pk;let s=60;hide();buzz(15);clearInterval(tT);
@@ -798,7 +809,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='12';
+const APPV='13';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
