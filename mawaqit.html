@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>مواقيت</title>
+<link rel="apple-touch-icon" href="mawaqit-icon.png">
+<meta name="apple-mobile-web-app-title" content="مواقيت">
 <meta name="claude:search" content="تطبيق ويب لمواقيت الصلاة بتصميم فاتح نظيف وبطاقات خضراء، يعرض الصلاة القادمة مع عداد تنازلي وأوقات اليوم والأسبوع. يضبط منبهاً لكل صلاة عند الأذان أو بعده بدقائق، ويربط منبهات تطبيق الساعة في الآيفون عبر الاختصارات، ويصدّر ملف تقويم. يشبه تطبيقات الأذان ومنبه الصلاة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,15 +122,16 @@ button.row:active{background:#f6f3ec}
  <div class="setup">
   <div class="sh">
    <span class="tile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg></span>
-   <div><b>منبهات تطبيق الساعة</b><p>ترن على الصامت والصفحة مقفولة، وتتحدّث لحالها كل ليلة على مواقيت <span id="iCity"></span>.</p><span class="ok" id="iOk" hidden>✓ مربوط</span></div>
+   <div><b>منبهات تطبيق الساعة</b><p>ترن على الصامت، وتتحدّث لحالها كل ليلة على مواقيت <span id="iCity"></span>.</p><span class="ok" id="iOk" hidden>✓ مربوط</span></div>
   </div>
-  <div class="acts">
-   <a class="btn g" id="iAdd" href="https://www.icloud.com/shortcuts/ccc753ab5e6944ce9bcdcb51134eaa46" target="_blank" rel="noopener">أضف الاختصار</a>
-   <a class="btn k" id="iRun" href="shortcuts://run-shortcut?name=%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA">حدّث المنبهات الحين</a>
-  </div>
-  <div class="two" style="grid-template-columns:1fr"><button class="btn l" type="button" id="iGuideBtn">طريقة التركيب (٤ خطوات)</button><button type="button" id="iVidBtn" hidden></button></div>
+  <a class="btn g" id="apBtn" href="#" style="display:flex;justify-content:center;margin-top:12px">طبّق على جوالي</a>
+  <p class="note" id="apSt" style="margin:8px 2px 4px"></p>
+  <div class="two" style="grid-template-columns:1fr"><button class="btn l" type="button" id="iGuideBtn">طريقة التركيب (مرة وحدة)</button><button type="button" id="iVidBtn" hidden></button></div>
+</div>
  </div>
  <div class="grp" style="margin-top:10px">
+  <div class="lrow" id="friRow" role="button" tabindex="0"><span class="tile" style="background:#e6f0e9;color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11M9 21v-6h6v6"/></svg></span><span class="tx"><b>منبه الجمعة</b><span class="s" id="friS"></span></span><input type="checkbox" class="sw" id="friOn" aria-label="منبه الجمعة"></div>
+  <button class="lrow" type="button" id="homeBtn"><span class="tile" style="background:#efe7f7;color:#6b3fa0"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M12 18h.01"/></svg></span><span class="tx"><b>أضفه للشاشة الرئيسية</b><span class="s">يفتح مثل التطبيق بضغطة</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <button class="lrow" type="button" id="calBtn"><span class="tile" style="background:#e2e9f8;color:#2f4f9c"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><b>منبهات التقويم</b><span class="s">ملف واحد لمدة ٣ أشهر، بدون اختصارات</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <button class="lrow" type="button" id="armBtn"><span class="tile" style="background:#fde8dc;color:#c4612b"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="tx"><b id="armT">تنبيه داخل الموقع</b><span class="s" id="armS">يرن وهذي الصفحة مفتوحة</span></span><span class="v" id="armV">تفعيل</span></button>
  </div>
@@ -223,13 +226,17 @@ details.grp summary::-webkit-details-marker{display:none}
   <div style="border-top:1px solid var(--line)"><div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">متى يرن؟</div><div class="opts" id="pOffs"></div></div>
  </div>
  <p class="note" id="pNote"></p>
+ <div class="grp" style="margin-bottom:12px">
+  <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">منبه داعم كل يوم (تقدر تختار أكثر من واحد)</div>
+  <div class="opts" id="bOffs"></div>
+ </div>
  <div class="two"><button class="btn l" id="pAll" type="button">طبّق على الكل</button><button class="btn k" id="pDone" type="button">تم</button></div>
  <div class="grp" style="margin-top:12px">
   <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">منبه زيادة لليوم بس</div>
   <div class="opts" id="xOffs"></div>
   <div class="cp" style="margin:4px 14px 14px"><input id="xTime" type="time" dir="ltr" aria-label="وقت المنبه" style="min-width:110px;font-size:18px;font-weight:700;text-align:center"><a class="btn g" id="xGo" href="#" style="margin:0;padding:10px 16px;white-space:nowrap;flex:none;width:auto">أضف لليوم</a></div>
  </div>
- <p class="note">يرن مرة وحدة بس، والتحديث الليلي ما يلمسه. يحتاج اختصار «MawaqitAlarm» (الخطوة ٥ في طريقة التركيب).</p>
+ <p class="note">يرن مرة وحدة بس، والتحديث الليلي ما يلمسه. يحتاج اختصار «MawaqitAlarm» (في طريقة التركيب).</p>
  <div class="more"><button type="button" id="pTest">جرّب التنبيه بعد دقيقة</button></div>
 </div>
 
@@ -254,10 +261,10 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>مرة وحدة بالعمر</p></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p></div>
  <button type="button" id="iVidBtn2" hidden></button>
  <div class="grp" id="iSteps"></div>
- <p class="note">الاختصار مضبوط حاليًا على مواقيت الرياض (العصر بعد الأذان بـ ١٥ دقيقة). منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
+ <p class="note">بعدها كل شي من هالصفحة: المدينة، وقت كل منبه، المنبهات الداعمة، والجمعة. وبعد أي تغيير اضغط «طبّق على جوالي». منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
  <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
 </div>
 
@@ -298,6 +305,19 @@ details.grp summary::-webkit-details-marker{display:none}
  <p class="note">نغمته من: الإعدادات ← الأصوات ← تنبيهات التقويم. وتلتزم بالوضع الصامت، فلو تبي منبه حقيقي استخدم منبهات الساعة.</p>
 </div>
 
+<div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fT">
+ <div class="grab"></div>
+ <div class="shd"><h3 id="fT">منبه الجمعة</h3><p>يرن يوم الجمعة بس، قبل أذان الظهر</p></div>
+ <div class="grp"><div class="opts" id="fOffs"></div></div>
+ <p class="note" id="fNote"></p>
+ <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
+</div>
+<div class="sheet" id="hSheet" role="dialog" aria-modal="true" aria-labelledby="hT">
+ <div class="grab"></div>
+ <div class="shd"><h3 id="hT">على الشاشة الرئيسية</h3><p>يصير له أيقونة ويفتح مثل التطبيق</p></div>
+ <div class="grp" style="padding:14px;font-size:15px;line-height:2"><ol style="margin:0;padding-inline-start:20px"><li>افتح هذي الصفحة في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (المربع والسهم).</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>إضافة</b>.</li></ol></div>
+ <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
+</div>
 <div class="sheet" id="aSheet" role="dialog" aria-modal="true" aria-labelledby="aT">
  <div class="grab"></div>
  <div class="shd"><h3 id="aT">طريقة الحساب</h3></div>
@@ -336,7 +356,8 @@ const PR=P.filter(p=>!p.x),OFFS=[0,5,10,15,20,30];
 const KEY='mawaqit.v1';
 let S={city:'riyadh',custom:null,al:{},days:90};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
-PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:true,off:0}});
+PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:true,off:0};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});
+if(!S.fri)S.fri={on:false,before:60};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const city=()=>S.city==='custom'&&S.custom?S.custom:(C.find(c=>c.id===S.city)||C[0]);
 
@@ -388,7 +409,7 @@ function render(){
  const greg=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:c.tz}).format(now);
  $('date').textContent=greg+(hij?' · '+hij:'');
  $('method').textContent='تقويم '+M[c.m].n+' · '+c.n;
- rows();week();iosGuide();cur=null;tick();
+ rows();week();iosGuide();friUpd();apUpd();cur=null;tick();
 }
 function rows(){
  const c=city(),now=new Date();
@@ -451,17 +472,48 @@ function fillP(){
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
-function openP(k){pk=k;fillP();fillX();show('pSheet')}
-function changed(){save();rows();iosGuide();cur=null;tick()}
+const SC={main:'',save:'',alarm:''};
+const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
+const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
+function plan(n){const c=city(),out={};
+ for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
+  PR.forEach(p=>{const a=S.al[p.k];if(!a.on)return;const nm='• '+pname(p.k,di);e[nm]=stamp(new Date(+t[p.k]+a.off*6e4),c.tz);a.ex.slice().sort((x,y)=>x-y).forEach((x,j)=>{e[nm+' '+(j+2)]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
+  if(S.fri.on&&isFri(di))e['• قبل الجمعة']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
+  if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
+  out[dkey(di)]=e}
+ return out}
+function apUpd(){
+ $('apBtn').href='shortcuts://run-shortcut?name=MawaqitSave&input=text&text='+encodeURIComponent(JSON.stringify(plan(DAYS)));
+ const a=S.applied,st=$('apSt');
+ if(!a)st.textContent='بعد ما تركّب الاختصارات، اضغط هنا مرة، وبعدها كل ليلة تتحدّث لحالها.';
+ else if(S.dirty)st.innerHTML='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
+ else st.textContent='مطبّقة ✓ وتكفي لين '+a.until+'، ويجيك منبه «حدّث مواقيت» قبلها.';
+ $('iOk').hidden=!a}
+$('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(apUpd,300)});
+function dirty(){S.dirty=!!S.applied;save();apUpd()}
+function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
+$('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB()});
+function nextFri(){let o=day;for(let i=0;i<7;i++){const d=addDay(day,i);if(isFri(d))return{o:d,t:i?calc(d.y,d.m,d.d,city()):T}}return null}
+function friUpd(){const f=nextFri(),c=city(),tm=f?hm(new Date(+f.t.dhuhr-S.fri.before*6e4),c.tz):'';
+ $('friOn').checked=S.fri.on;$('friS').textContent=S.fri.on?'قبل الأذان بـ '+S.fri.before+' د · الجمعة الجاية '+tm:'مقفل';
+ $('fOffs').innerHTML=[30,45,60,90,120].map(o=>`<button type="button" data-f="${o}" aria-pressed="${S.fri.on&&S.fri.before===o}">قبل ${o} د<small class="n">${f?hm(new Date(+f.t.dhuhr-o*6e4),c.tz):''}</small></button>`).join('');
+ $('fNote').textContent=S.fri.on?'يرن كل جمعة الساعة '+tm+' تقريبًا، والوقت يتعدّل مع أذان الظهر.':'اختر متى يرن عشان يتفعّل.'}
+$('friOn').addEventListener('click',e=>e.stopPropagation());
+$('friOn').addEventListener('change',e=>{S.fri.on=e.target.checked;buzz();changed()});
+$('friRow').addEventListener('click',()=>{friUpd();show('fSheet')});
+$('fOffs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.fri={on:true,before:+b.dataset.f};buzz();changed();friUpd()});
+$('homeBtn').addEventListener('click',()=>show('hSheet'));
+function openP(k){pk=k;fillP();fillB();fillX();show('pSheet')}
+function changed(){save();rows();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
 $('rows').addEventListener('keydown',e=>{const r=e.target.closest('.row[data-k]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(r.dataset.k)}});
 $('hero').addEventListener('click',e=>{if(e.target.id==='hEdit'&&cur)openP(cur.k)});
 $('xOffs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const t=h24(new Date(+T[pk]+b.dataset.x*60000),city().tz);$('xTime').value=t;xLink(t);[...$('xOffs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));buzz()});
 $('xTime').addEventListener('input',e=>{if(e.target.value)xLink(e.target.value)});
-$('pOn').addEventListener('change',e=>{S.al[pk].on=e.target.checked;buzz();changed();fillP()});
+$('pOn').addEventListener('change',e=>{S.al[pk].on=e.target.checked;buzz();changed();fillP();fillB()});
 $('pOffs').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;S.al[pk].off=+b.dataset.off;S.al[pk].on=true;buzz();changed();fillP()});
-$('pAll').addEventListener('click',()=>{const a=S.al[pk];PR.forEach(p=>S.al[p.k]={on:a.on,off:a.off});buzz(20);changed();$('pAll').textContent='تم ✓';setTimeout(()=>$('pAll').textContent='طبّق على الكل',1400)});
+$('pAll').addEventListener('click',()=>{const a=S.al[pk];PR.forEach(p=>S.al[p.k]={on:a.on,off:a.off,ex:a.ex.slice()});buzz(20);changed();$('pAll').textContent='تم ✓';setTimeout(()=>$('pAll').textContent='طبّق على الكل',1400)});
 $('pDone').addEventListener('click',hide);
 $('pTest').addEventListener('click',async()=>{
  await unlock();const k=pk;let s=60;hide();buzz(15);clearInterval(tT);
@@ -505,16 +557,15 @@ function iosGuide(){
  $('iCity').textContent=c.n;
  iosGuide.v={u1,u2,names:names.join('\n'),key:'data.timings.',fmt:'dd-MM-yyyy'};
  const cp=(v,id)=>`<div class="cp"><code>${esc(v)}</code><button type="button" data-cp="${id}">نسخ</button></div>`;
+ const add=(u,n)=>u?`<a href="${u}" target="_blank" rel="noopener"><b>أضف «${n}»</b></a>`:`<b>«${n}»</b> (الرابط قريبًا)`;
  const st=[
-  ['أضف الاختصار',`<ol><li>اضغط <a href="https://www.icloud.com/shortcuts/ccc753ab5e6944ce9bcdcb51134eaa46" target="_blank" rel="noopener"><b>أضف الاختصار</b></a> ثم <b>«إضافة اختصار»</b>.</li><li>خلّ اسمه <b>مواقيت</b> مثل ما هو.</li></ol>`],
-  ['سوّ ٥ منبهات بأسمائها',`<ol><li>الساعة ← المنبهات ← <b>+</b>، والوقت أي شي.</li><li>في <b>التسمية</b> اكتب الاسم بالإنجليزي بالضبط:<div class="lbls"><span>Fajr</span><span>Dhuhr</span><span>Asr</span><span>Maghrib</span><span>Isha</span></div></li></ol>`],
-  ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li><li>شغّل «مواقيت» مرة، وإذا سألك اضغط <b>«الحذف دائمًا»</b>.</li></ol>`],
-  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم ✓</li></ol>`]
-,
-  ['منبه لليوم بس (اختياري)',`<ol><li>الاختصارات ← <b>+</b> وسمّه بالضبط <b>MawaqitAlarm</b> (بالإنجليزي).</li><li>أضف <b>«إنشاء منبه»</b>: الوقت ← <b>«مدخل الاختصار»</b>، والاسم اكتب <b>اليوم</b>.</li><li>بعدها من أي صلاة: «منبه زيادة لليوم بس» ← <b>أضف لليوم</b>.</li></ol>`]
+  ['أضف الاختصارات الثلاثة',`<ol><li>${add(SC.main,'مواقيت')}</li><li>${add(SC.save,'MawaqitSave')}</li><li>${add(SC.alarm,'MawaqitAlarm')}</li><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
+  ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
+  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol>`],
+  ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
- $('iOk').hidden=!(iDone[3]);
+ $('iOk').hidden=!S.applied;
 }
 $('iSteps').addEventListener('click',async e=>{
  const b=e.target.closest('[data-cp]');
