@@ -118,6 +118,10 @@ button.row:active{background:#f6f3ec}
 .lrow .v{font-size:13px;color:var(--mut)}
 </style>
 <section class="wrap" id="alarms">
+ <div class="sec">منبهاتي</div>
+ <div class="seg" id="myDay" style="margin-bottom:10px"><button type="button" data-o="0" aria-pressed="true">اليوم</button><button type="button" data-o="1">بكرة</button></div>
+ <div class="grp" id="myAl"></div>
+ <p class="note" id="myNote" style="margin:8px 2px 18px"></p>
  <div class="sec">منبهات الجوال</div>
  <div class="setup">
   <div class="sh">
@@ -223,6 +227,7 @@ details.grp summary::-webkit-details-marker{display:none}
  <div class="shd"><span class="tile" id="pTile"></span><h3 id="pT"></h3><p id="pSub"></p></div>
  <div class="grp">
   <label class="row" style="cursor:pointer"><span class="tx"><span class="nm">المنبه</span><span class="sb">ينطبق كل يوم تلقائياً</span></span><input type="checkbox" class="sw" id="pOn"></label>
+  <div style="border-top:1px solid var(--line)"><div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">الأذان عندك يتأخر أو يتقدّم؟ (مثلاً مسجدك يأذن بعد الحساب بدقيقتين)</div><div class="opts" id="pAdj"></div></div>
   <div style="border-top:1px solid var(--line)"><div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">متى يرن؟</div><div class="opts" id="pOffs"></div></div>
  </div>
  <p class="note" id="pNote"></p>
@@ -358,6 +363,7 @@ let S={city:'riyadh',custom:null,al:{},days:90};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:true,off:0};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});
 if(!S.fri)S.fri={on:false,before:60};
+if(!S.skip)S.skip={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const city=()=>S.city==='custom'&&S.custom?S.custom:(C.find(c=>c.id===S.city)||C[0]);
 
@@ -382,6 +388,7 @@ function calc(y,mo,d,c){
  else{let mins=parseFloat(me.i);if(c.m==='UQ'&&ramadan(new Date(Date.UTC(y,mo-1,d,12)),c.tz))mins=120;t.isha=t.sunset+mins/60}
  const base=Date.UTC(y,mo-1,d),o={},put=(k,h)=>{o[k]=new Date(base+Math.round((h-c.lng/15)*60)*60000)};
  put('fajr',t.fajr);put('sunrise',t.sunrise);put('dhuhr',t.dhuhr);put('asr',t.asr);put('maghrib',t.sunset);put('isha',t.isha);
+ PR.forEach(p=>{const a=S.al[p.k];if(a&&a.adj)o[p.k]=new Date(+o[p.k]+a.adj*6e4)});
  return o;
 }
 
@@ -409,7 +416,7 @@ function render(){
  const greg=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:c.tz}).format(now);
  $('date').textContent=greg+(hij?' · '+hij:'');
  $('method').textContent='تقويم '+M[c.m].n+' · '+c.n;
- rows();week();iosGuide();friUpd();apUpd();cur=null;tick();
+ rows();week();iosGuide();friUpd();apUpd();myUpd();cur=null;tick();
 }
 function rows(){
  const c=city(),now=new Date();
@@ -475,11 +482,12 @@ function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<butto
 const SC={main:'',save:'',alarm:''};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
-function plan(n){const c=city(),out={};
+function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
   PR.forEach(p=>{const a=S.al[p.k];if(!a.on)return;const nm='• '+pname(p.k,di);e[nm]=stamp(new Date(+t[p.k]+a.off*6e4),c.tz);a.ex.slice().sort((x,y)=>x-y).forEach((x,j)=>{e[nm+' '+(j+2)]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
   if(S.fri.on&&isFri(di))e['• قبل الجمعة']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
+  if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
   out[dkey(di)]=e}
  return out}
 function apUpd(){
@@ -489,8 +497,8 @@ function apUpd(){
  else if(S.dirty)st.innerHTML='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
  else st.textContent='مطبّقة ✓ وتكفي لين '+a.until+'، ويجيك منبه «حدّث مواقيت» قبلها.';
  $('iOk').hidden=!a}
-$('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(apUpd,300)});
-function dirty(){S.dirty=!!S.applied;save();apUpd()}
+$('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)});
+function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
 function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
 $('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB()});
 function nextFri(){let o=day;for(let i=0;i<7;i++){const d=addDay(day,i);if(isFri(d))return{o:d,t:i?calc(d.y,d.m,d.d,city()):T}}return null}
@@ -503,7 +511,18 @@ $('friOn').addEventListener('change',e=>{S.fri.on=e.target.checked;buzz();change
 $('friRow').addEventListener('click',()=>{friUpd();show('fSheet')});
 $('fOffs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.fri={on:true,before:+b.dataset.f};buzz();changed();friUpd()});
 $('homeBtn').addEventListener('click',()=>show('hSheet'));
-function openP(k){pk=k;fillP();fillB();fillX();show('pSheet')}
+let myO=0;
+const t12=st=>{const[h,m]=st.slice(11).split(':').map(Number);return(h%12||12)+':'+pad(m)+' '+(h<12?'ص':'م')};
+function myUpd(){
+ const td=dkey(day);Object.keys(S.skip).forEach(k=>{if(k.slice(0,10)<td)delete S.skip[k]});
+ const di=addDay(day,myO),dk=dkey(di),e=plan(myO+1,true)[dk]||{},now=new Date(),list=Object.entries(e).filter(([l])=>l!=='• حدّث مواقيت').sort((a,b)=>a[1]<b[1]?-1:1);
+ $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span><input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}></label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».</span></span></div>';
+ $('myNote').innerHTML=S.dirty?'<b style="color:#c4612b">فيه تغييرات ما وصلت جوالك.</b> اضغط «طبّق على جوالي» تحت.':'تطفي منبه هنا يطفيه لهاليوم بس، ويرجع بعدها. وبعد أي تغيير اضغط «طبّق على جوالي».'}
+$('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;buzz();dirty();myUpd()});
+$('myDay').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;myO=+b.dataset.o;[...$('myDay').children].forEach(x=>x.setAttribute('aria-pressed',x===b));myUpd()});
+function fillAdj(){const a=S.al[pk],v=a.adj||0;$('pAdj').innerHTML=[-2,-1,0,1,2,3].map(o=>`<button type="button" data-adj="${o}" aria-pressed="${v===o}">${o===0?'مثل الحساب':(o>0?'+':'−')+Math.abs(o)+' د'}</button>`).join('')}
+$('pAdj').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;S.al[pk].adj=+b.dataset.adj;buzz();save();render();fillP();fillAdj();fillB();fillX();dirty()});
+function openP(k){pk=k;fillP();fillAdj();fillB();fillX();show('pSheet')}
 function changed(){save();rows();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
