@@ -202,6 +202,15 @@ button.row:active{background:#f6f3ec}
 details.grp summary{min-height:54px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
 details.grp summary::-webkit-details-marker{display:none}
 .msg{font-size:13px;color:var(--gs);text-align:center;min-height:1.3em;margin-top:8px}
+.scl{display:grid;gap:8px;margin:4px 0 8px}
+.sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
+.sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
+.sca .t svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sca .n{flex:1;font-weight:700;font-size:14px;line-height:1.3}
+.sca .n small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.sca .p{background:var(--g);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--gl);color:var(--g);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;text-decoration:none;margin-top:8px}
+.stp ol a{color:inherit}
 .stp{display:flex;gap:12px;padding:14px;border-top:1px solid var(--line)}
 .stp:first-child{border-top:0}
 .stp .no{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:700;font-size:14px}
@@ -266,7 +275,7 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر · <a href="mawaqit-guide.html" target="_blank" rel="noopener"><b>شاهد الشرح المتحرك ▶</b></a></p></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p><a class="pill" href="mawaqit-guide.html" target="_blank" rel="noopener">▶ شاهد الشرح المتحرك</a></div>
  <button type="button" id="iVidBtn2" hidden></button>
  <div class="grp" id="iSteps"></div>
  <p class="note">بعدها كل شي من هالصفحة: المدينة، وقت كل منبه، المنبهات الداعمة، والجمعة. وبعد أي تغيير اضغط «طبّق على جوالي». منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
@@ -576,11 +585,12 @@ function iosGuide(){
  $('iCity').textContent=c.n;
  iosGuide.v={u1,u2,names:names.join('\n'),key:'data.timings.',fmt:'dd-MM-yyyy'};
  const cp=(v,id)=>`<div class="cp"><code>${esc(v)}</code><button type="button" data-cp="${id}">نسخ</button></div>`;
- const add=(u,n)=>u?`<a href="${u}" target="_blank" rel="noopener"><b>أضف «${n}»</b></a>`:`<b>«${n}»</b> (الرابط قريبًا)`;
+ const ico={clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',lay:'<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'};
+ const add=(u,n,d,c,i)=>`<a class="sca" href="${u}" target="_blank" rel="noopener"><span class="t" style="background:${c}">${ico[i]}</span><span class="n">${n}<small>${d}</small></span><span class="p">أضف</span></a>`;
  const st=[
-  ['أضف الاختصارات الثلاثة',`<ol><li>${add(SC.main,'مواقيت')}</li><li>${add(SC.save,'MawaqitSave')}</li><li>${add(SC.alarm,'MawaqitAlarm')}</li><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
+  ['أضف الاختصارات الثلاثة',`<div class="scl">${add(SC.main,'مواقيت','يضبط منبهات الصلاة','#8e8e93','lay')}${add(SC.save,'MawaqitSave','يستلم إعداداتك من الموقع','#4a5fc1','file')}${add(SC.alarm,'MawaqitAlarm','منبه زيادة لليوم بس','#a68b6d','clock')}</div><ol><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
   ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
-  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li><li><a href="shortcuts://"><b>افتح تطبيق الاختصارات</b></a></li></ol>`],
+  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol><a class="pill" href="shortcuts://">افتح تطبيق الاختصارات ←</a>`],
   ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
