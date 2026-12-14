@@ -202,6 +202,8 @@ button.row:active{background:#f6f3ec}
 details.grp summary{min-height:54px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
 details.grp summary::-webkit-details-marker{display:none}
 .msg{font-size:13px;color:var(--gs);text-align:center;min-height:1.3em;margin-top:8px}
+.stt{display:grid;gap:6px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
+.stb{display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
 .sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
 .sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
@@ -502,9 +504,17 @@ function plan(n,raw){const c=city(),out={};
 function apUpd(){
  $('apBtn').href='shortcuts://run-shortcut?name=MawaqitSave&input=text&text='+encodeURIComponent(JSON.stringify(plan(DAYS)));
  const a=S.applied,st=$('apSt');
- if(!a)st.textContent='بعد ما تركّب الاختصارات، اضغط هنا مرة، وبعدها كل ليلة تتحدّث لحالها.';
- else if(S.dirty)st.innerHTML='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
- else st.textContent='مطبّقة ✓ وتكفي لين '+a.until+'، ويجيك منبه «حدّث مواقيت» قبلها.';
+ if(!a){st.textContent='بعد ما تركّب الاختصارات، اضغط هنا مرة، وبعدها كل ليلة تتحدّث لحالها.';$('iOk').hidden=true;return}
+ const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),at=new Date(a.at);
+ const end=new Date(at.getFullYear(),at.getMonth(),at.getDate()+DAYS-1),left=Math.round((end-t0)/864e5)+1;
+ const ad=Math.round((t0-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/864e5);
+ const hm=at.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+ const dn=n=>n==2?'يومين':n<=10?n+' أيام':n+' يوم';
+ const when=ad<=0?'اليوم '+hm:ad==1?'أمس '+hm:'قبل '+dn(ad);
+ const pct=Math.max(0,Math.min(100,left/DAYS*100)),col=left<=0?'#c0392b':left<=7?'#c4612b':'var(--g)';
+ let msg=left<=0?'<b style="color:#c0392b">انتهت المدة، المنبهات وقفت.</b> اضغط «طبّق على جوالي».':left<=7?'<b style="color:#c4612b">باقي '+(left==1?'يوم واحد':dn(left))+'.</b> اضغط «طبّق» عشان تتجدد.':'باقي <b>'+left+'</b> يوم';
+ if(S.dirty)msg='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
+ st.innerHTML=`<span class="stt"><span>آخر تطبيق: <b>${when}</b></span><span>${msg}</span><span class="stb"><i style="width:${pct}%;background:${col}"></i></span></span>`;
  $('iOk').hidden=!a}
 $('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)});
 function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
@@ -702,7 +712,7 @@ if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>
 }
 
 /* auto-update: when a newer copy is published, load it */
-const APPV='8';
+const APPV='9';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
