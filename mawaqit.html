@@ -700,6 +700,17 @@ const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs
 segSet();iLink();render();setInterval(tick,1000);
 if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
 }
+
+/* auto-update: when a newer copy is published, load it */
+const APPV='7';
+async function chkUp(){
+ try{
+  const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const APPV='(\d+)'/);
+  if(m&&m[1]!==APPV&&sessionStorage.getItem('mq.up')!==m[1]){sessionStorage.setItem('mq.up',m[1]);location.replace(location.pathname+'?v='+m[1])}
+ }catch(e){}
+}
+chkUp();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUp()});
 </script>
 </body>
 </html>
