@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مواقيت: خطوات الزائر</title>
+<style>
+:root{--bg:#f6f2ea;--green:#1f4d3a;--green2:#2f6b52;--ink:#1d1d1f;--mute:#6e6e73;--card:#fff;--blue:#0a84ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:18px 12px 28px}
+h1{font-size:20px;color:var(--green);margin-bottom:4px}
+.sub{font-size:13px;color:var(--mute);margin-bottom:14px}
+.cap{min-height:58px;text-align:center;font-size:17px;font-weight:700;color:var(--green);margin-bottom:12px;max-width:330px;line-height:1.5;transition:opacity .3s}
+.cap small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.phone{position:relative;width:300px;height:600px;border-radius:44px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#f2f2f7}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .35s;padding:46px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.scene.on{opacity:1}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#111;border-radius:14px;z-index:5}
+.bar{font-size:15px;font-weight:700;text-align:center;padding:4px 0 6px}
+.url{background:#e3e3e8;border-radius:10px;font-size:11px;padding:6px 8px;text-align:center;color:#555;direction:ltr}
+.card{background:var(--card);border-radius:14px;padding:10px 12px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eee;font-size:13px}
+.row:last-child{border-bottom:0}
+.btn{background:var(--green);color:#fff;border-radius:12px;text-align:center;padding:10px;font-size:14px;font-weight:700}
+.btn.blue{background:var(--blue)}
+.btn.ghost{background:#e9efe9;color:var(--green)}
+.chip{display:inline-block;background:#e9efe9;color:var(--green);border-radius:9px;padding:4px 9px;font-size:12px;margin:2px}
+.chip.sel{background:var(--green);color:#fff}
+.ok{color:#34c759;font-weight:700}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px 26px;box-shadow:0 -6px 20px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px;font-size:13px}
+.ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4a5cff,#9b4dff);margin:0 auto}
+.dark{background:#000;color:#fff}
+.alarm{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid #222}
+.alarm b{font-size:30px;font-weight:300;direction:ltr}
+.alarm span{font-size:12px;color:#aaa;display:block}
+.tg{width:40px;height:24px;border-radius:12px;background:#34c759;position:relative}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff}
+.alert{position:absolute;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.alert .box{background:#f7f7f7;border-radius:16px;width:220px;text-align:center;overflow:hidden;font-size:13px}
+.alert .box p{padding:14px 12px}
+.alert .box div{border-top:1px solid #ddd;padding:10px;color:var(--blue)}
+.finger{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(10,132,255,.35);border:2px solid rgba(10,132,255,.8);z-index:9;pointer-events:none;transition:left .6s ease,top .6s ease,opacity .3s;opacity:0;transform:translate(0,-50%)}
+.finger.tap{animation:tap .45s}
+@keyframes tap{50%{transform:translate(0,-50%) scale(.6)}}
+.ctrl{display:flex;gap:8px;margin-top:14px;align-items:center}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#cfc8b8}
+.dots i.on{background:var(--green)}
+.cb{border:0;background:var(--green);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-family:inherit}
+.time{font-size:44px;text-align:center;direction:ltr;font-weight:300}
+</style>
+</head>
+<body>
+<h1>مواقيت: وش يسوي الزائر؟</h1>
+<div class="sub">مرة وحدة بس، وبعدها كل التعديل من الموقع</div>
+<div class="cap" id="cap"></div>
+<div class="phone"><div class="notch"></div><div class="screen" id="screen">
+
+<!-- 1: site guide -->
+<div class="scene" data-cap="١. يفتح الموقع ويضغط «أضف الاختصار»" data-sm="ثلاث روابط، ضغطة لكل واحد" data-tap="t1">
+  <div class="url">nasser-qatami.github.io/qatami/mawaqit.html</div>
+  <div class="bar">طريقة التشغيل</div>
+  <div class="card"><div class="row">١. أضف «مواقيت»<span class="chip" id="t1">أضف</span></div>
+  <div class="row">٢. أضف MawaqitSave<span class="chip">أضف</span></div>
+  <div class="row">٣. أضف MawaqitAlarm<span class="chip">أضف</span></div></div>
+</div>
+
+<!-- 2: add shortcut sheet -->
+<div class="scene" data-cap="ينفتح تطبيق الاختصارات ← «إضافة اختصار»" data-sm="ويكررها للاختصارين الباقين" data-tap="t2">
+  <div class="bar">الاختصارات</div>
+  <div class="sheet"><div class="ic"></div><div style="text-align:center;font-weight:700;font-size:15px">مواقيت</div>
+  <div style="text-align:center;color:#888">يضبط منبهات الصلاة في الساعة</div>
+  <div class="btn blue" id="t2">إضافة اختصار</div></div>
+</div>
+
+<!-- 3: three added -->
+<div class="scene" data-cap="الاختصارات الثلاثة صارت عنده ✅" data-sm="ما فتح المحرر ولا بنى شي بيده">
+  <div class="bar">كل الاختصارات</div>
+  <div class="card"><div class="row">مواقيت<span class="ok">✓</span></div><div class="row">MawaqitSave<span class="ok">✓</span></div><div class="row">MawaqitAlarm<span class="ok">✓</span></div></div>
+</div>
+
+<!-- 4: automation tab -->
+<div class="scene" data-cap="٢. الأتمتة اليومية (مرة وحدة)" data-sm="الأتمتة ← + ← الوقت من اليوم" data-tap="t4">
+  <div class="bar">الأتمتة</div>
+  <div class="card"><div class="row">إنشاء أتمتة شخصية<span class="chip" id="t4">+</span></div></div>
+  <div class="card"><div class="row">الوقت من اليوم</div><div class="row">التنبيه</div><div class="row">الموقع</div></div>
+</div>
+
+<!-- 5: time -->
+<div class="scene" data-cap="الساعة 1:00 ص، يوميًا، تشغيل فورًا" data-sm="عشان يرتّب منبهات كل يوم لحاله" data-tap="t5">
+  <div class="bar">الوقت من اليوم</div>
+  <div class="time">1:00 AM</div>
+  <div class="card"><div class="row">التكرار<span>يوميًا</span></div><div class="row">تشغيل فورًا<span class="tg"></span></div></div>
+  <div class="btn ghost" id="t5">التالي</div>
+</div>
+
+<!-- 6: run shortcut -->
+<div class="scene" data-cap="يختار «تشغيل الاختصار» ← مواقيت" data-sm="ويضغط تم، خلصت الأتمتة" data-tap="t6">
+  <div class="bar">الإجراء</div>
+  <div class="card"><div class="row">تشغيل الاختصار<span class="chip sel">مواقيت</span></div></div>
+  <div class="btn" id="t6">تم</div>
+</div>
+
+<!-- 7: site settings -->
+<div class="scene" data-cap="٣. يرجع للموقع ويختار إعداداته" data-sm="المدينة، وكم دقيقة بعد الأذان لكل صلاة" data-tap="t7">
+  <div class="url">nasser-qatami.github.io/qatami/mawaqit.html</div>
+  <div class="card"><div class="row"><b>العشاء</b><span>6:36 م</span></div>
+  <div style="padding-top:6px">المنبه بعد الأذان:<br><span class="chip">5</span><span class="chip" id="t7">10</span><span class="chip">15</span><span class="chip">20</span></div></div>
+  <div class="card"><div class="row">العصر<span>بعد 15</span></div><div class="row">الجمعة<span>قبل 45</span></div></div>
+</div>
+
+<!-- 8: apply -->
+<div class="scene" data-cap="ويضغط «طبّق على جوالي»" data-sm="هذي الضغطة الوحيدة بعد أي تعديل" data-tap="t8">
+  <div class="url">nasser-qatami.github.io/qatami/mawaqit.html</div>
+  <div class="card"><div class="row"><b>العشاء</b><span>بعد <span class="chip sel">10</span></span></div></div>
+  <div style="flex:1"></div>
+  <div class="btn" id="t8">طبّق على جوالي</div>
+</div>
+
+<!-- 9: first-time permission -->
+<div class="scene" data-cap="أول مرة بس: يسأله الجوال" data-sm="يضغط «السماح دائمًا» و«الحذف دائمًا»" data-tap="t9">
+  <div class="bar">الاختصارات</div>
+  <div class="alert"><div class="box"><p>هل تسمح لـ «مواقيت» بالوصول إلى المنبهات؟</p><div id="t9"><b>السماح دائمًا</b></div><div>مرة واحدة</div></div></div>
+</div>
+
+<!-- 10: clock -->
+<div class="scene dark" data-cap="٤. المنبهات جاهزة في الساعة ✅" data-sm="ترن والجوال صامت، وتتجدد كل يوم لحالها">
+  <div class="bar" style="color:#fff">المنبهات</div>
+  <div class="alarm"><div><b>5:36</b><span>• الفجر</span></div><span class="tg"></span></div>
+  <div class="alarm"><div><b>12:00</b><span>• الظهر</span></div><span class="tg"></span></div>
+  <div class="alarm"><div><b>3:02</b><span>• العصر</span></div><span class="tg"></span></div>
+  <div class="alarm"><div><b>5:16</b><span>• المغرب</span></div><span class="tg"></span></div>
+  <div class="alarm"><div><b>6:46</b><span>• العشاء</span></div><span class="tg"></span></div>
+</div>
+
+<div class="finger" id="finger"></div>
+</div></div>
+<div class="ctrl"><button class="cb" id="prev">السابق</button><div class="dots" id="dots"></div><button class="cb" id="play">إيقاف</button><button class="cb" id="next">التالي</button></div>
+<script>
+const sc=[...document.querySelectorAll('.scene')],cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
+sc.forEach(()=>dots.appendChild(document.createElement('i')));
+let i=0,timer=null,playing=true,t1=null,t2=null;
+function show(n){
+  clearTimeout(t1);clearTimeout(t2);
+  i=(n+sc.length)%sc.length;
+  sc.forEach((s,k)=>s.classList.toggle('on',k===i));
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  const s=sc[i];
+  cap.innerHTML=s.dataset.cap+'<small>'+(s.dataset.sm||'')+'</small>';
+  f.style.opacity=0;f.classList.remove('tap');
+  const id=s.dataset.tap;
+  if(id){
+    f.style.left='40%';f.style.top='85%';
+    t1=setTimeout(()=>{
+      const el=document.getElementById(id),r=el.getBoundingClientRect(),R=scr.getBoundingClientRect();
+      f.style.opacity=1;
+      f.style.left=(r.left-R.left+r.width/2-17)+'px';f.style.top=(r.top-R.top+r.height/2)+'px';
+      t2=setTimeout(()=>{f.classList.add('tap');el.style.outline='2px solid #0a84ff';setTimeout(()=>el.style.outline='',600)},800);
+    },500);
+  }
+  if(playing){clearTimeout(timer);timer=setTimeout(()=>show(i+1),3400)}
+}
+document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('prev').onclick=()=>show(i-1);
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'إيقاف':'تشغيل';clearTimeout(timer);if(playing)show(i+1)};
+show(0);
+</script>
+</body>
+</html>

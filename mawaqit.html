@@ -266,7 +266,7 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر · <a href="mawaqit-guide.html" target="_blank" rel="noopener"><b>شاهد الشرح المتحرك ▶</b></a></p></div>
  <button type="button" id="iVidBtn2" hidden></button>
  <div class="grp" id="iSteps"></div>
  <p class="note">بعدها كل شي من هالصفحة: المدينة، وقت كل منبه، المنبهات الداعمة، والجمعة. وبعد أي تغيير اضغط «طبّق على جوالي». منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
@@ -479,7 +479,7 @@ function fillP(){
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">بعد ${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
-const SC={main:'',save:'',alarm:''};
+const SC={main:'https://www.icloud.com/shortcuts/6ad5bfcbc41c406fbf29c9ce281d198e',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
@@ -580,7 +580,7 @@ function iosGuide(){
  const st=[
   ['أضف الاختصارات الثلاثة',`<ol><li>${add(SC.main,'مواقيت')}</li><li>${add(SC.save,'MawaqitSave')}</li><li>${add(SC.alarm,'MawaqitAlarm')}</li><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
   ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
-  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol>`],
+  ['يشتغل لحاله كل ليلة',`<ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li><li><a href="shortcuts://"><b>افتح تطبيق الاختصارات</b></a></li></ol>`],
   ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
