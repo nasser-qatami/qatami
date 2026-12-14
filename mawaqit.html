@@ -130,7 +130,7 @@ button.row:active{background:#f6f3ec}
   </div>
   <a class="btn g" id="apBtn" href="#" style="display:flex;justify-content:center;margin-top:12px">طبّق على جوالي</a>
   <p class="note" id="apSt" style="margin:8px 2px 4px"></p>
-  <div class="two" style="grid-template-columns:1fr"><button class="btn l" type="button" id="iGuideBtn">طريقة التركيب (مرة وحدة)</button><button type="button" id="iVidBtn" hidden></button></div>
+  <div class="two" style="grid-template-columns:1fr"><button class="btn l" type="button" id="iGuideBtn">طريقة التركيب (مرة وحدة)</button><button type="button" id="iVidBtn" hidden></button><button class="btn l" type="button" id="shBtn">شارك إعداداتك مع أهلك</button></div>
 </div>
  </div>
  <div class="grp" style="margin-top:10px">
@@ -202,6 +202,10 @@ button.row:active{background:#f6f3ec}
 details.grp summary{min-height:54px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
 details.grp summary::-webkit-details-marker{display:none}
 .msg{font-size:13px;color:var(--gs);text-align:center;min-height:1.3em;margin-top:8px}
+.als{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.alc{font-size:11.5px;font-weight:700;background:#e6f0e9;color:var(--g);border-radius:7px;padding:2px 7px;direction:rtl;unicode-bidi:isolate}
+.alc.off{background:#f1ece2;color:var(--mut);text-decoration:line-through}
+.alc.off:only-child{text-decoration:none}
 .stt{display:grid;gap:6px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
 .stb{display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
@@ -243,6 +247,10 @@ details.grp summary::-webkit-details-marker{display:none}
  </div>
  <p class="note" id="pNote"></p>
  <div class="grp" style="margin-bottom:12px">
+  <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">إيقاف مؤقت (مثلًا وأنت مسافر)</div>
+  <div class="opts" id="pPause"></div>
+ </div>
+ <div class="grp" style="margin-bottom:12px">
   <div class="sb" style="padding:12px 14px 0;font-size:13px;color:var(--mut)">منبه داعم كل يوم (تقدر تختار أكثر من واحد)</div>
   <div class="opts" id="bOffs"></div>
  </div>
@@ -273,6 +281,14 @@ details.grp summary::-webkit-details-marker{display:none}
    <div class="msg w" id="cMsg"></div>
   </div>
  </details>
+</div>
+
+<div class="sheet" id="imSheet" role="dialog" aria-modal="true" aria-labelledby="imT">
+ <div class="grab"></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></span><h3 id="imT">وصلتك إعدادات جاهزة</h3><p id="imS"></p></div>
+ <div class="grp" id="imL"></div>
+ <p class="note">بعد ما تستخدمها اضغط «طبّق على جوالي». إذا ما ركّبت الاختصارات، اضغط «طريقة التركيب».</p>
+ <div class="two"><button class="btn l" type="button" data-close>لا</button><button class="btn k" type="button" id="imOk">استخدمها</button></div>
 </div>
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
@@ -418,6 +434,7 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n||8)}catch(e){}};
 
 /* render */
 let T=null,TM=null,day=null,cur=null,lastKey='',tT=null;
+const t12=st=>{const[h,m]=st.slice(11).split(':').map(Number);return(h%12||12)+':'+pad(m)+' '+(h<12?'ص':'م')};
 function render(){
  const c=city(),now=new Date();
  day=ymd(now,c.tz);T=calc(day.y,day.m,day.d,c);const tm=addDay(day,1);TM=calc(tm.y,tm.m,tm.d,c);
@@ -430,12 +447,17 @@ function render(){
  rows();week();iosGuide();friUpd();apUpd();myUpd();cur=null;tick();
 }
 function rows(){
- const c=city(),now=new Date();
+ const c=city(),now=new Date(),td=plan(1,false)[dkey(day)]||{},td0=plan(1,true)[dkey(day)]||{};
+ const alOf=k=>{const nm='• '+pname(k,day),a=S.al[k];
+  if(a.on&&a.pause&&dkey(day)<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
+  const L=Object.keys(td0).filter(l=>l.startsWith(nm+' ·')).sort((x,y)=>td0[x]<td0[y]?-1:1);
+  if(!L.length)return '';
+  return `<span class="als">${L.map(l=>`<span class="alc${td[l]?'':' off'}">${t12(td0[l])}</span>`).join('')}</span>`};
  $('rows').innerHTML=P.map(p=>{
   const x=hmP(T[p.k],c.tz),tile=`<span class="tile t-${p.k}">${svg(IC[p.k])}</span>`;
   if(p.x)return `<div class="row">${tile}<span class="tx"><span class="nm">${p.n}</span><span class="sb">ليس وقت صلاة</span></span><span class="tm n">${x.t}<small>${x.a}</small></span><span style="width:50px"></span></div>`;
   const a=S.al[p.k],rg=hm(new Date(+T[p.k]+a.off*60000),c.tz);
-  return `<div class="row${T[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,day)}</span><span class="sb">${a.on?(a.off?'منبه '+rg+' · بعد '+a.off+' د':'منبه مع الأذان'):'بدون منبه'}</span></span><span class="tm n">${x.t}<small>${x.a}</small></span><input type="checkbox" class="sw" data-sw="${p.k}" ${a.on?'checked':''} aria-label="منبه ${pname(p.k,day)}"></div>`}).join('');
+  return `<div class="row${T[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,day)}</span><span class="sb">${a.on?(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex.length?' + '+a.ex.length+' داعم':''):'بدون منبه'}</span>${a.on?alOf(p.k):''}</span><span class="tm n">${x.t}<small>${x.a}</small></span><input type="checkbox" class="sw" data-sw="${p.k}" ${a.on?'checked':''} aria-label="منبه ${pname(p.k,day)}"></div>`}).join('');
 }
 function week(){
  const c=city();let h='';
@@ -495,8 +517,8 @@ const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
-  PR.forEach(p=>{const a=S.al[p.k];if(!a.on)return;const nm='• '+pname(p.k,di);e[nm]=stamp(new Date(+t[p.k]+a.off*6e4),c.tz);a.ex.slice().sort((x,y)=>x-y).forEach((x,j)=>{e[nm+' '+(j+2)]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
-  if(S.fri.on&&isFri(di))e['• قبل الجمعة']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
+  PR.forEach(p=>{const a=S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
+  if(S.fri.on&&isFri(di))e['• قبل الجمعة · '+S.fri.before+' د']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
   if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
   out[dkey(di)]=e}
@@ -531,7 +553,6 @@ $('friRow').addEventListener('click',()=>{friUpd();show('fSheet')});
 $('fOffs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.fri={on:true,before:+b.dataset.f};buzz();changed();friUpd()});
 $('homeBtn').addEventListener('click',()=>show('hSheet'));
 let myO=0;
-const t12=st=>{const[h,m]=st.slice(11).split(':').map(Number);return(h%12||12)+':'+pad(m)+' '+(h<12?'ص':'م')};
 function myUpd(){
  const td=dkey(day);Object.keys(S.skip).forEach(k=>{if(k.slice(0,10)<td)delete S.skip[k]});
  const di=addDay(day,myO),dk=dkey(di),e=plan(myO+1,true)[dk]||{},now=new Date(),list=Object.entries(e).filter(([l])=>l!=='• حدّث مواقيت').sort((a,b)=>a[1]<b[1]?-1:1);
@@ -539,9 +560,14 @@ function myUpd(){
  $('myNote').innerHTML=S.dirty?'<b style="color:#c4612b">فيه تغييرات ما وصلت جوالك.</b> اضغط «طبّق على جوالي» تحت.':'تطفي منبه هنا يطفيه لهاليوم بس، ويرجع بعدها. وبعد أي تغيير اضغط «طبّق على جوالي».'}
 $('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;buzz();dirty();myUpd()});
 $('myDay').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;myO=+b.dataset.o;[...$('myDay').children].forEach(x=>x.setAttribute('aria-pressed',x===b));myUpd()});
+function fillPause(){const a=S.al[pk],P0=a.pause&&a.pause>=dkey(day)?a.pause:'';
+ const opt=[[0,'شغّال'],[3,'3 أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']];
+ const cur=P0?Math.round((Date.UTC(+P0.slice(0,4),+P0.slice(5,7)-1,+P0.slice(8))-Date.UTC(day.y,day.m-1,day.d))/864e5)+1:0;
+ $('pPause').innerHTML=opt.map(([n,t])=>{const e=n?addDay(day,n-1):null;return `<button type="button" data-pz="${n}" aria-pressed="${n?cur===n:!P0}" ${a.on?'':'disabled'}>${t}<small class="n">${n?'لين '+e.d+'/'+e.m:'بدون إيقاف'}</small></button>`}).join('')+(P0&&!opt.some(([n])=>n===cur)?`<button type="button" aria-pressed="true" disabled>موقوف<small class="n">لين ${+P0.slice(8)}/${+P0.slice(5,7)}</small></button>`:'')}
+$('pPause').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const n=+b.dataset.pz;S.al[pk].pause=n?dkey(addDay(day,n-1)):'';buzz();changed();fillPause();myUpd()});
 function fillAdj(){const a=S.al[pk],v=a.adj||0;$('pAdj').innerHTML=[-2,-1,0,1,2,3].map(o=>`<button type="button" data-adj="${o}" aria-pressed="${v===o}">${o===0?'مثل الحساب':(o>0?'+':'−')+Math.abs(o)+' د'}</button>`).join('')}
 $('pAdj').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;S.al[pk].adj=+b.dataset.adj;buzz();save();render();fillP();fillAdj();fillB();fillX();dirty()});
-function openP(k){pk=k;fillP();fillAdj();fillB();fillX();show('pSheet')}
+function openP(k){pk=k;fillP();fillAdj();fillB();fillX();fillPause();show('pSheet')}
 function changed(){save();rows();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
@@ -549,7 +575,7 @@ $('rows').addEventListener('keydown',e=>{const r=e.target.closest('.row[data-k]'
 $('hero').addEventListener('click',e=>{if(e.target.id==='hEdit'&&cur)openP(cur.k)});
 $('xOffs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const t=h24(new Date(+T[pk]+b.dataset.x*60000),city().tz);$('xTime').value=t;xLink(t);[...$('xOffs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));buzz()});
 $('xTime').addEventListener('input',e=>{if(e.target.value)xLink(e.target.value)});
-$('pOn').addEventListener('change',e=>{S.al[pk].on=e.target.checked;buzz();changed();fillP();fillB()});
+$('pOn').addEventListener('change',e=>{S.al[pk].on=e.target.checked;buzz();changed();fillP();fillB();fillPause()});
 $('pOffs').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;S.al[pk].off=+b.dataset.off;S.al[pk].on=true;buzz();changed();fillP()});
 $('pAll').addEventListener('click',()=>{const a=S.al[pk];PR.forEach(p=>S.al[p.k]={on:a.on,off:a.off,ex:a.ex.slice()});buzz(20);changed();$('pAll').textContent='تم ✓';setTimeout(()=>$('pAll').textContent='طبّق على الكل',1400)});
 $('pDone').addEventListener('click',hide);
@@ -709,10 +735,31 @@ const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs
 
 segSet();iLink();render();setInterval(tick,1000);
 if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
-}
 
+/* share settings */
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+$('shBtn').addEventListener('click',async()=>{
+ const al={};PR.forEach(p=>{const a=S.al[p.k];al[p.k]={on:a.on,off:a.off,ex:a.ex,adj:a.adj||0}});
+ const u=location.origin+location.pathname+'#s='+b64e({city:S.city,custom:S.city==='custom'?S.custom:null,al,fri:S.fri});
+ const tx='إعدادات منبهات الصلاة حقتي في «مواقيت». افتح الرابط واضغط «استخدمها»:';
+ try{if(navigator.share){await navigator.share({title:'مواقيت',text:tx,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(tx+'\n'+u);$('shBtn').textContent='انسخ الرابط ✓'}catch(e){prompt('انسخ الرابط:',u)}
+ setTimeout(()=>$('shBtn').textContent='شارك إعداداتك مع أهلك',2000)});
+let IM=null;
+(function(){const m=location.hash.match(/#s=([\w-]+)/);if(!m)return;try{IM=b64d(m[1])}catch(e){return}
+ history.replaceState(null,'',location.pathname);
+ const cn=IM.city==='custom'&&IM.custom?IM.custom.n:(C.find(c=>c.id===IM.city)||C[0]).n;
+ $('imS').textContent='المدينة: '+cn;
+ $('imL').innerHTML=PR.map(p=>{const a=IM.al&&IM.al[p.k];return `<div class="row"><span class="tx"><span class="nm">${p.n}</span><span class="sb">${!a||!a.on?'بدون منبه':(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex&&a.ex.length?' + داعم بعد '+a.ex.join('، '):'')}</span></span></div>`}).join('')+(IM.fri&&IM.fri.on?`<div class="row"><span class="tx"><span class="nm">الجمعة</span><span class="sb">قبل الصلاة بـ ${IM.fri.before} د</span></span></div>`:'');
+ setTimeout(()=>show('imSheet'),400)})();
+$('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custom)S.custom=IM.custom;
+ PR.forEach(p=>{const a=IM.al&&IM.al[p.k];if(a)S.al[p.k]={on:!!a.on,off:+a.off||0,ex:Array.isArray(a.ex)?a.ex.map(Number):[],adj:+a.adj||0}});
+ if(IM.fri)S.fri={on:!!IM.fri.on,before:+IM.fri.before||45};S.skip={};save();hide();render();dirty();buzz(20)});
+
+}
 /* auto-update: when a newer copy is published, load it */
-const APPV='9';
+const APPV='10';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
