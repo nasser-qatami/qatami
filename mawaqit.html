@@ -86,6 +86,7 @@ button.row:active{background:#f6f3ec}
 .row .tm{font-weight:700;font-size:17px;text-align:end;line-height:1.2}
 .row .tm small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
 .row.past .tm,.row.past .nm{opacity:.45}
+.dn2{width:50px;text-align:center;color:var(--gs,#7aa68c);font-weight:700}
 .row.next{background:#f3f8f4}
 .tag{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--gl);color:var(--g)}
 .sw{appearance:none;width:50px;height:30px;border-radius:30px;background:#e4e0d6;position:relative;margin:0;cursor:pointer;transition:background .25s;flex:none}
@@ -130,7 +131,11 @@ button.row:active{background:#f6f3ec}
   </div>
   <a class="btn g" id="apBtn" href="#" style="display:flex;justify-content:center;margin-top:12px">طبّق على جوالي</a>
   <p class="note" id="apSt" style="margin:8px 2px 4px"></p>
-  <div class="two" style="grid-template-columns:1fr"><button class="btn l" type="button" id="iGuideBtn">طريقة التركيب (مرة وحدة)</button><button type="button" id="iVidBtn" hidden></button><button class="btn l" type="button" id="shBtn">شارك إعداداتك مع أهلك</button></div>
+  <button type="button" id="iVidBtn" hidden></button>
+  <div class="grp" style="margin-top:10px">
+   <button class="lrow" type="button" id="iGuideBtn" style="border-top:0"><span class="tile" style="background:#e6f0e9;color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><span class="tx"><b>طريقة التركيب</b><span class="s">مرة وحدة، ٤ خطوات</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+   <button class="lrow" type="button" id="shBtn"><span class="tile" style="background:#fdf0dc;color:#b7791f"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></span><span class="tx"><b id="shT">شارك إعداداتك</b><span class="s">رابط لأهلك يفتح بنفس إعداداتك</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  </div>
 </div>
  </div>
  <div class="grp" style="margin-top:10px">
@@ -202,12 +207,14 @@ button.row:active{background:#f6f3ec}
 details.grp summary{min-height:54px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
 details.grp summary::-webkit-details-marker{display:none}
 .msg{font-size:13px;color:var(--gs);text-align:center;min-height:1.3em;margin-top:8px}
-.als{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.als .bl{width:14px;height:14px;fill:none;stroke:var(--g);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.row.past .als{opacity:.55}
+.als{align-items:center;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .alc{font-size:11.5px;font-weight:700;background:#e6f0e9;color:var(--g);border-radius:7px;padding:2px 7px;direction:rtl;unicode-bidi:isolate}
 .alc.off{background:#f1ece2;color:var(--mut);text-decoration:line-through}
 .alc.off:only-child{text-decoration:none}
-.stt{display:grid;gap:6px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
-.stb{display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
+.stt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;font-size:13px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
+.stb{grid-column:1/-1;display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
 .sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
 .sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
@@ -452,12 +459,12 @@ function rows(){
   if(a.on&&a.pause&&dkey(day)<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
   const L=Object.keys(td0).filter(l=>l.startsWith(nm+' ·')).sort((x,y)=>td0[x]<td0[y]?-1:1);
   if(!L.length)return '';
-  return `<span class="als">${L.map(l=>`<span class="alc${td[l]?'':' off'}">${t12(td0[l])}</span>`).join('')}</span>`};
+  return `<span class="als"><svg class="bl" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>${L.map(l=>`<span class="alc${td[l]?'':' off'}">${t12(td0[l])}</span>`).join('')}</span>`};
  $('rows').innerHTML=P.map(p=>{
   const x=hmP(T[p.k],c.tz),tile=`<span class="tile t-${p.k}">${svg(IC[p.k])}</span>`;
   if(p.x)return `<div class="row">${tile}<span class="tx"><span class="nm">${p.n}</span><span class="sb">ليس وقت صلاة</span></span><span class="tm n">${x.t}<small>${x.a}</small></span><span style="width:50px"></span></div>`;
   const a=S.al[p.k],rg=hm(new Date(+T[p.k]+a.off*60000),c.tz);
-  return `<div class="row${T[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,day)}</span><span class="sb">${a.on?(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex.length?' + '+a.ex.length+' داعم':''):'بدون منبه'}</span>${a.on?alOf(p.k):''}</span><span class="tm n">${x.t}<small>${x.a}</small></span><input type="checkbox" class="sw" data-sw="${p.k}" ${a.on?'checked':''} aria-label="منبه ${pname(p.k,day)}"></div>`}).join('');
+  return `<div class="row${T[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,day)}</span>${a.on&&alOf(p.k)?alOf(p.k):`<span class="sb">${a.on?'':'بدون منبه'}</span>`}</span><span class="tm n">${x.t}<small>${x.a}</small></span><input type="checkbox" class="sw" data-sw="${p.k}" ${a.on?'checked':''} aria-label="منبه ${pname(p.k,day)}"></div>`}).join('');
 }
 function week(){
  const c=city();let h='';
@@ -556,7 +563,7 @@ let myO=0;
 function myUpd(){
  const td=dkey(day);Object.keys(S.skip).forEach(k=>{if(k.slice(0,10)<td)delete S.skip[k]});
  const di=addDay(day,myO),dk=dkey(di),e=plan(myO+1,true)[dk]||{},now=new Date(),list=Object.entries(e).filter(([l])=>l!=='• حدّث مواقيت').sort((a,b)=>a[1]<b[1]?-1:1);
- $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span><input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}></label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».</span></span></div>';
+ $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span>${past?'<span class="dn2">✓</span>':`<input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}>`}</label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».</span></span></div>';
  $('myNote').innerHTML=S.dirty?'<b style="color:#c4612b">فيه تغييرات ما وصلت جوالك.</b> اضغط «طبّق على جوالي» تحت.':'تطفي منبه هنا يطفيه لهاليوم بس، ويرجع بعدها. وبعد أي تغيير اضغط «طبّق على جوالي».'}
 $('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;buzz();dirty();myUpd()});
 $('myDay').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;myO=+b.dataset.o;[...$('myDay').children].forEach(x=>x.setAttribute('aria-pressed',x===b));myUpd()});
@@ -744,8 +751,8 @@ $('shBtn').addEventListener('click',async()=>{
  const u=location.origin+location.pathname+'#s='+b64e({city:S.city,custom:S.city==='custom'?S.custom:null,al,fri:S.fri});
  const tx='إعدادات منبهات الصلاة حقتي في «مواقيت». افتح الرابط واضغط «استخدمها»:';
  try{if(navigator.share){await navigator.share({title:'مواقيت',text:tx,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(tx+'\n'+u);$('shBtn').textContent='انسخ الرابط ✓'}catch(e){prompt('انسخ الرابط:',u)}
- setTimeout(()=>$('shBtn').textContent='شارك إعداداتك مع أهلك',2000)});
+ try{await navigator.clipboard.writeText(tx+'\n'+u);$('shT').textContent='انسخ الرابط ✓'}catch(e){prompt('انسخ الرابط:',u)}
+ setTimeout(()=>$('shT').textContent='شارك إعداداتك',2000)});
 let IM=null;
 (function(){const m=location.hash.match(/#s=([\w-]+)/);if(!m)return;try{IM=b64d(m[1])}catch(e){return}
  history.replaceState(null,'',location.pathname);
@@ -759,7 +766,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='10';
+const APPV='11';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
