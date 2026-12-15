@@ -124,6 +124,7 @@ button.row:active{background:#f6f3ec}
 
 </style>
 <main class="wrap" id="today">
+ <div class="lrn" id="lrn" hidden></div>
  <div class="sec" id="rowsT">صلوات اليوم</div>
  <div class="grp" id="rows"></div>
 </main>
@@ -262,6 +263,11 @@ details.grp summary::-webkit-details-marker{display:none}
 .adv[open] summary .chev{transform:rotate(-90deg)}
 .adv .pl{border-top:1px solid var(--line)}
 #pSheet .two{margin-top:12px}
+.lrn{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.lrn .lh{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.6}
+.lrn .lh .tile svg{stroke:currentColor;width:20px;height:20px}
+.lrn .lh .tile{width:38px;height:38px;border-radius:12px;background:#fdf0dc;color:#b7791f}
+.lrn .lb{display:flex;gap:8px}.lrn .lb .btn{min-height:44px;font-size:14.5px}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
 .sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
 .sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
@@ -301,6 +307,7 @@ details.grp summary::-webkit-details-marker{display:none}
  </div>
  <details class="grp adv">
   <summary>خيارات أكثر<svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></summary>
+  <div class="pl">أيام ما يرن فيها (كل أسبوع)</div><div class="opts hsc" id="pWd"></div>
   <div class="pl">إيقاف مؤقت</div><div class="opts hsc" id="pPause"></div>
   <div class="pl">مسجدك يأذن قبل الحساب أو بعده؟</div><div class="opts hsc" id="pAdj"></div>
   <div class="pl">منبه لليوم بس</div><div class="opts hsc" id="xOffs"></div>
@@ -497,6 +504,7 @@ function rows(){
  rows.d=dk;rows.tmr=tmr;
  $('rowsT').textContent=tmr?'صلوات بكرة':'صلوات اليوم';
  const alOf=k=>{const nm='• '+pname(k,D),a=S.al[k];
+  if(a.on&&a.wd&&a.wd.includes(wdOf(D)))return `<span class="als"><span class="alc off">مطفي ${KL(wdOf(D))}</span></span>`;
   if(a.on&&a.pause&&dk<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
   const L=Object.keys(td0).filter(l=>l.startsWith(nm+' ·')).sort((x,y)=>td0[x]<td0[y]?-1:1);
   if(!L.length)return '';
@@ -506,6 +514,7 @@ function rows(){
   if(p.x)return `<div class="sunl">${svg(IC[p.k])}الشروق ${x.t} ${x.a}</div>`;
   const a=S.al[p.k],al=a.on?alOf(p.k):'';
   return `<div class="row${TT[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,D)}</span>${al||`<span class="sb">${a.on?'':'بدون منبه'}</span>`}</span><span class="tm n">${x.t}<small>${x.a}</small></span></div>`}).join('');
+ if(S.hist)lrn();
 }
 function week(){
  const c=city();let h='';
@@ -528,7 +537,7 @@ function tick(){
   if((now>T.isha)!==!!rows.tmr)rows();
   document.querySelectorAll('#rows .row[data-k]').forEach(r=>{const on=r.dataset.k===nx.k&&dkey(nx.o)===rows.d;r.classList.toggle('next',on);r.classList.toggle('past',(rows.tmr?TM:T)[r.dataset.k]<now);const g=r.querySelector('.tag');if(g)g.remove();if(on)r.querySelector('.nm').insertAdjacentHTML('beforeend','<span class="tag">القادمة</span>')});
   if(tT===null){const a=S.al[nx.k],k2=dkey(nx.o),pl=(plan(2,false)[k2]||{}),nm='• '+pname(nx.k,nx.o),ts=Object.keys(pl).filter(l=>l.startsWith(nm+' ·')).map(l=>pl[l]).sort().map(t=>t12(t).replace(/ [صم]$/,''));
-   $('hStat').innerHTML='<button type="button" id="hEdit">'+(!a.on?'بدون منبه · فعّله':ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
+   $('hStat').innerHTML='<button type="button" id="hEdit">'+(!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'المنبه مطفي '+KL(wdOf(nx.o)):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
  }
  const s=Math.max(0,Math.floor((nx.at-now)/1000));
  $('cH').textContent=pad(Math.floor(s/3600));$('cM').textContent=pad(Math.floor(s%3600/60));$('cS').textContent=pad(s%60);
@@ -563,11 +572,13 @@ function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
 const SC={main:'https://www.icloud.com/shortcuts/6ad5bfcbc41c406fbf29c9ce281d198e',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'كل '+WD[i].replace(/^ال/,''),LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
+if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
-  PR.forEach(p=>{const a=S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
+  PR.forEach(p=>{const a=S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
   if(S.fri.on&&isFri(di))e['• قبل الجمعة · '+S.fri.before+' د']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
   if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
@@ -608,7 +619,10 @@ function myUpd(){
  const di=addDay(day,myO),dk=dkey(di),e=plan(myO+1,true)[dk]||{},now=new Date(),list=Object.entries(e).filter(([l])=>l!=='• حدّث مواقيت').sort((a,b)=>a[1]<b[1]?-1:1);
  $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span>${past?'<span class="dn2">✓</span>':`<input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}>`}</label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».</span></span></div>';
  $('myNote').innerHTML=S.dirty?'<b style="color:#c4612b">فيه تغييرات ما وصلت جوالك.</b> اضغط «طبّق على جوالي» تحت.':'تطفي منبه هنا يطفيه لهاليوم بس، ويرجع بعدها. وبعد أي تغيير اضغط «طبّق على جوالي».'}
-$('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;buzz();dirty();myUpd()});
+$('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;
+ const d=k.slice(0,10),pk2=LK[k.slice(13).split(' · ')[0]];
+ if(pk2){const any=Object.keys(S.skip).some(x=>x.slice(0,10)===d&&LK[x.slice(13).split(' · ')[0]]===pk2);if(any)S.hist[d+'|'+pk2]=1;else delete S.hist[d+'|'+pk2]}
+ buzz();dirty();myUpd();lrn()});
 $('myDay').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;myO=+b.dataset.o;[...$('myDay').children].forEach(x=>x.setAttribute('aria-pressed',x===b));myUpd()});
 function fillPause(){const a=S.al[pk],P0=a.pause&&a.pause>=dkey(day)?a.pause:'';
  const opt=[[0,'شغّال'],[3,'3 أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']];
@@ -617,7 +631,29 @@ function fillPause(){const a=S.al[pk],P0=a.pause&&a.pause>=dkey(day)?a.pause:'';
 $('pPause').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const n=+b.dataset.pz;S.al[pk].pause=n?dkey(addDay(day,n-1)):'';buzz();changed();fillPause();myUpd()});
 function fillAdj(){const a=S.al[pk],v=a.adj||0;$('pAdj').innerHTML=[-2,-1,0,1,2,3].map(o=>`<button type="button" data-adj="${o}" aria-pressed="${v===o}">${o===0?'مثل الحساب':(o>0?'+':'−')+Math.abs(o)+' د'}</button>`).join('')}
 $('pAdj').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;S.al[pk].adj=+b.dataset.adj;buzz();save();render();fillP();fillAdj();fillB();fillX();dirty()});
-function openP(k){pk=k;fillP();fillAdj();fillB();fillX();fillPause();show('pSheet')}
+function openP(k){pk=k;fillP();fillAdj();fillB();fillX();fillPause();fillWd();show('pSheet')}
+function fillWd(){const a=S.al[pk],w=a.wd||[];$('pWd').innerHTML=[6,0,1,2,3,4,5].map(i=>`<button type="button" data-wd="${i}" aria-pressed="${w.includes(i)}" ${a.on?'':'disabled'}>${WD[i]}</button>`).join('')}
+$('pWd').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const a=S.al[pk],i=+b.dataset.wd;a.wd=(a.wd||[]).includes(i)?a.wd.filter(x=>x!==i):(a.wd||[]).concat(i);buzz();changed();fillWd();lrn()});
+let LS=null;
+function lrn(){
+ const el=$('lrn');if(el.dataset.done)return;const td=dkey(day),t0=Date.UTC(day.y,day.m-1,day.d);
+ Object.keys(S.hist).forEach(x=>{if((t0-Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)))/864e5>70)delete S.hist[x]});
+ LS=null;
+ for(const p of PR){const a=S.al[p.k];if(!a.on)continue;
+  for(let w=0;w<7;w++){if((a.wd||[]).includes(w)||S.nos[p.k+'|'+w])continue;
+   const ds=Object.keys(S.hist).filter(x=>x.endsWith('|'+p.k)).map(x=>x.slice(0,10)).filter(d=>{const u=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)),age=(t0-u)/864e5;return age>=0&&age<=35&&new Date(u).getUTCDay()===w});
+   const last=ds.length?Math.min(...ds.map(d=>(t0-Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)))/864e5)):99;
+   if(ds.length>=2&&last<=14){LS={k:p.k,w,n:ds.length};break}}
+  if(LS)break}
+ if(!LS){el.hidden=true;return}
+ const pn=LS.k==='dhuhr'&&LS.w===5?'الجمعة':P.find(x=>x.k===LS.k).n;
+ el.innerHTML=`<div class="lh"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20.5h5"/></svg></span><span>لاحظت إنك تطفي منبه <b>${pn}</b> <b>${KL(LS.w)}</b> (${LS.n==2?'مرتين':LS.n+' مرات'} آخر الأسابيع).<br>تبي أطفيه ${KL(LS.w)} لحاله؟</span></div><div class="lb"><button class="btn l" type="button" id="lrnN">لا</button><button class="btn g" type="button" id="lrnY">إيه، ${KL(LS.w)}</button></div>`;
+ el.hidden=false}
+$('lrn').addEventListener('click',e=>{if(!LS)return;
+ if(e.target.closest('#lrnN')){S.nos[LS.k+'|'+LS.w]=1;save();lrn();return}
+ if(e.target.closest('#lrnY')){const k=LS.k,w=LS.w,a=S.al[k];a.wd=(a.wd||[]).concat(w);changed();buzz(20);
+  $('lrn').dataset.done=1;$('lrn').hidden=false;$('lrn').innerHTML=`<div class="lh"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>تم، صار منبه ${P.find(x=>x.k===k).n} مطفي ${KL(w)}. تقدر ترجعه من صفحة الصلاة.</span></div><button class="btn g" id="lrnA" type="button">طبّق على جوالي</button>`;LS=null}
+ if(e.target.closest('#lrnA')){$('apBtn').click();setTimeout(()=>{delete $('lrn').dataset.done;lrn()},1500)}});
 function changed(){save();rows();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
@@ -809,7 +845,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='15';
+const APPV='16';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
