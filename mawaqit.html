@@ -430,7 +430,7 @@ const C=[['riyadh','الرياض',24.7136,46.6753,'Asia/Riyadh','UQ'],['makkah',
 const IC={fajr:'<path d="M2 17h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 17a6 6 0 0 1 12 0z" fill="currentColor" opacity=".25"/><path d="M15.5 3.5a4 4 0 1 0 4.2 5.6 3.2 3.2 0 0 1-4.2-5.6z" fill="currentColor"/><circle cx="8" cy="7" r=".9" fill="currentColor"/>',sunrise:'<path d="M6 17a6 6 0 0 1 12 0z" fill="currentColor"/><path d="M2 17h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',dhuhr:'<circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g>',asr:'<path d="M2 19h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="10" r="4.5" fill="currentColor"/><path d="M4 15.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"><path d="M14 2.5v1.5M20.5 10H22M19 5l1-1"/></g>',maghrib:'<path d="M6 16a6 6 0 0 1 12 0z" fill="currentColor"/><path d="M2 16h20M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"><path d="M12 4v3M4.6 8.6l1.4 1.4M19.4 8.6 18 10"/></g>',isha:'<path d="M18.5 15.5A7.5 7.5 0 1 1 9 4.5a6 6 0 0 0 9.5 11z" fill="currentColor"/><path d="M17.5 3.2l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" opacity=".55"/>'};
 const svg=(p,st='')=>`<svg class="i" viewBox="0 0 24 24"${st?` style="${st}"`:''}>${p}</svg>`;
 const P=[{k:'fajr',n:'الفجر'},{k:'sunrise',n:'الشروق',x:1},{k:'dhuhr',n:'الظهر'},{k:'asr',n:'العصر'},{k:'maghrib',n:'المغرب'},{k:'isha',n:'العشاء'}];
-const PR=P.filter(p=>!p.x),OFFS=[0,5,10,15,20,30];
+const PR=P.filter(p=>!p.x),OFFS=[0,5,10,15,20,30,45,60];
 const KEY='mawaqit.v1';
 let S={city:'riyadh',custom:null,al:{},days:90};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
@@ -563,7 +563,7 @@ function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
 const SC={main:'https://www.icloud.com/shortcuts/6ad5bfcbc41c406fbf29c9ce281d198e',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
-const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
+const DAYS=45,OFFX=[5,10,15,20,30,45,60],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
@@ -809,7 +809,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='13';
+const APPV='14';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
