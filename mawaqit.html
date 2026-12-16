@@ -268,6 +268,15 @@ details.grp summary::-webkit-details-marker{display:none}
 .lrn .lh .tile svg{stroke:currentColor;width:20px;height:20px}
 .lrn .lh .tile{width:38px;height:38px;border-radius:12px;background:#fdf0dc;color:#b7791f}
 .lrn .lb{display:flex;gap:8px}.lrn .lb .btn{min-height:44px;font-size:14.5px}
+.act{margin-bottom:10px}
+.act .ah{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.act .ar{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-top:1px solid var(--line);cursor:pointer}
+.act .ar:first-of-type{border-top:0}
+.act .ar .an{flex:1;font-weight:600;font-size:15px}
+.act .ar .an small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.act .ar .at{font-size:18px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+.act .ar.off .an,.act .ar.off .at{opacity:.45}
+.act .ae{padding:12px 14px 14px;font-size:13.5px;color:var(--mut)}
 .scl{display:grid;gap:8px;margin:4px 0 8px}
 .sca{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg,#f6f2ea);border:1px solid var(--line);text-decoration:none;color:inherit}
 .sca .t{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff}
@@ -300,6 +309,7 @@ details.grp summary::-webkit-details-marker{display:none}
 <div class="sheet" id="pSheet" role="dialog" aria-modal="true" aria-labelledby="pT">
  <div class="grab"></div>
  <div class="phd"><span class="tile" id="pTile"></span><div><h3 id="pT"></h3><p id="pSub"></p></div><input type="checkbox" class="sw" id="pOn" aria-label="المنبه"></div>
+ <div class="grp act" id="pAct"></div>
  <div class="grp pg">
   <div class="pl">متى يرن؟</div><div class="opts hsc" id="pOffs"></div>
   <div class="pl">منبه إضافي كل يوم</div><div class="opts hsc" id="bOffs"></div>
@@ -631,7 +641,22 @@ function fillPause(){const a=S.al[pk],P0=a.pause&&a.pause>=dkey(day)?a.pause:'';
 $('pPause').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const n=+b.dataset.pz;S.al[pk].pause=n?dkey(addDay(day,n-1)):'';buzz();changed();fillPause();myUpd()});
 function fillAdj(){const a=S.al[pk],v=a.adj||0;$('pAdj').innerHTML=[-2,-1,0,1,2,3].map(o=>`<button type="button" data-adj="${o}" aria-pressed="${v===o}">${o===0?'مثل الحساب':(o>0?'+':'−')+Math.abs(o)+' د'}</button>`).join('')}
 $('pAdj').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;S.al[pk].adj=+b.dataset.adj;buzz();save();render();fillP();fillAdj();fillB();fillX();dirty()});
-function openP(k){pk=k;fillP();fillAdj();fillB();fillX();fillPause();fillWd();show('pSheet')}
+function openP(k){pk=k;fillP();fillAdj();fillB();fillX();fillPause();fillWd();fillAct();show('pSheet')}
+function fillAct(){
+ const a=S.al[pk],c=city(),now=new Date(),past=T[pk]<now,D=past?addDay(day,1):day,dk=dkey(D),wl=past?'بكرة':'اليوم';
+ const all=plan(2,true)[dk]||{},nm='• '+pname(pk,D)+' ·';
+ const L=Object.keys(all).filter(l=>l.startsWith(nm)||(pk==='dhuhr'&&l.startsWith('• قبل الجمعة'))).sort((x,y)=>all[x]<all[y]?-1:1);
+ let why='';
+ if(!a.on)why='المنبه مقفل لهذي الصلاة';
+ else if(a.wd&&a.wd.includes(wdOf(D)))why='ما يرن '+wl+'، لأنه مطفي '+KL(wdOf(D));
+ else if(a.pause&&dk<=a.pause)why='موقوف لين '+(+a.pause.slice(8))+'/'+(+a.pause.slice(5,7));
+ const on=L.filter(l=>!S.skip[dk+'|'+l]).length;
+ $('pAct').innerHTML=`<div class="ah"><span>المنبهات الشغّالة · ${wl}</span><span>${why?'':on+' من '+L.length}</span></div>`+(why||!L.length?`<div class="ae">${why||'ما فيه منبهات'}</div>`:L.map(l=>{const off=!!S.skip[dk+'|'+l],t=l.split(' · ').slice(1).join(' · ');
+  return `<label class="ar${off?' off':''}"><span class="an">${l.startsWith('• قبل الجمعة')?'قبل الجمعة · '+esc(t):esc(t)}<small>${off?'مطفي '+wl+' بس':'شغّال'}</small></span><span class="at">${t12(all[l])}</span><input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'} aria-label="${esc(t)}"></label>`}).join(''))}
+$('pAct').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;
+ const d=k.slice(0,10),pk2=LK[k.slice(13).split(' · ')[0]];
+ if(pk2){const any=Object.keys(S.skip).some(x=>x.slice(0,10)===d&&LK[x.slice(13).split(' · ')[0]]===pk2);if(any)S.hist[d+'|'+pk2]=1;else delete S.hist[d+'|'+pk2]}
+ buzz();dirty();save();myUpd();rows();fillAct()});
 function fillWd(){const a=S.al[pk],w=a.wd||[];$('pWd').innerHTML=[6,0,1,2,3,4,5].map(i=>`<button type="button" data-wd="${i}" aria-pressed="${w.includes(i)}" ${a.on?'':'disabled'}>${WD[i]}</button>`).join('')}
 $('pWd').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const a=S.al[pk],i=+b.dataset.wd;a.wd=(a.wd||[]).includes(i)?a.wd.filter(x=>x!==i):(a.wd||[]).concat(i);buzz();changed();fillWd();lrn()});
 let LS=null;
@@ -654,7 +679,7 @@ $('lrn').addEventListener('click',e=>{if(!LS)return;
  if(e.target.closest('#lrnY')){const k=LS.k,w=LS.w,a=S.al[k];a.wd=(a.wd||[]).concat(w);changed();buzz(20);
   $('lrn').dataset.done=1;$('lrn').hidden=false;$('lrn').innerHTML=`<div class="lh"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>تم، صار منبه ${P.find(x=>x.k===k).n} مطفي ${KL(w)}. تقدر ترجعه من صفحة الصلاة.</span></div><button class="btn g" id="lrnA" type="button">طبّق على جوالي</button>`;LS=null}
  if(e.target.closest('#lrnA')){$('apBtn').click();setTimeout(()=>{delete $('lrn').dataset.done;lrn()},1500)}});
-function changed(){save();rows();iosGuide();friUpd();dirty();cur=null;tick()}
+function changed(){save();rows();if(pk&&$('pSheet').classList.contains('on'))fillAct();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
 $('rows').addEventListener('keydown',e=>{const r=e.target.closest('.row[data-k]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(r.dataset.k)}});
@@ -845,7 +870,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='16';
+const APPV='17';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
