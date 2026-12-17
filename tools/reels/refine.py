@@ -12,6 +12,9 @@ Prints one JSON line at the end: {"ok": [...], "fixed": [...], "bad": [...]}.
 """
 import json, os, re, sys, subprocess, difflib
 import numpy as np
+# ffmpeg reads only http_proxy (not HTTPS_PROXY): without this it tries to reach archive.org directly and fails where
+# outbound traffic must go through a proxy (cloud sessions). Harmless when there is no proxy.
+if os.environ.get("HTTPS_PROXY") and not os.environ.get("http_proxy"): os.environ["http_proxy"] = os.environ["HTTPS_PROXY"]
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SR = 16000
