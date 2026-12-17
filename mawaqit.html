@@ -90,7 +90,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .row:first-child{border-top:0}
 button.row:active{background:#f6f3ec}
 .tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.tile svg{width:23px;height:23px;fill:none;stroke:none}
+.tile[class*=' t-'] svg,#pTile svg{width:23px;height:23px;fill:none;stroke:none}
 .tile svg [stroke]{stroke-width:1.8}
 .t-fajr{background:#ece9fb;color:#5b4fc9}.t-sunrise{background:#fdf1e1;color:#c27a1a}.t-dhuhr{background:#fff4d6;color:#b98a00}.t-asr{background:#fde8dc;color:#c4612b}.t-maghrib{background:#fbe3e6;color:#c03d55}.t-isha{background:#e2e9f8;color:#2f4f9c}
 .row .tx{flex:1;min-width:0}
@@ -251,7 +251,7 @@ details.grp summary::-webkit-details-marker{display:none}
 .alc{font-size:11.5px;font-weight:700;background:#e6f0e9;color:var(--g);border-radius:7px;padding:2px 7px;direction:rtl;unicode-bidi:isolate}
 .alc.off{background:#f1ece2;color:var(--mut);text-decoration:line-through}
 .alc.off:only-child{text-decoration:none}
-.stt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;font-size:13px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
+.stt{display:grid;grid-template-columns:1fr;align-items:center;gap:6px;font-size:13px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink,#1d1d1f)}
 .stb{grid-column:1/-1;display:block;height:6px;border-radius:6px;background:#e7e1d4;overflow:hidden}.stb i{display:block;height:100%;border-radius:6px}
 
 .phd{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
@@ -995,7 +995,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='20';
+const APPV='21';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
