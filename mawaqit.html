@@ -292,6 +292,11 @@ details.grp summary::-webkit-details-marker{display:none}
 .crep{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.6;display:grid;gap:10px}
 .crep .cb{display:flex;gap:8px}.crep .cb .btn{min-height:40px;font-size:14px}
 .modes{display:flex;gap:8px}
+.modes .medit{flex:0 0 44px;color:var(--mut)}
+.modes .medit svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mrow{border-top:1px solid var(--line);padding-top:6px}.mrow:first-child{border-top:0}
+.mname{display:block;width:calc(100% - 28px);margin:8px 14px 0;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-weight:600;font-size:16px;background:var(--bg);color:inherit}
+.mrow .opts.hsc{flex-wrap:wrap;overflow:visible}.mrow .opts.hsc button{flex:1 0 21%;min-width:0;min-height:44px}
 .modes button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600;font-size:14px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .modes button small{font-weight:500;font-size:11px;color:var(--mut)}
 .modes button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
@@ -377,6 +382,14 @@ details.grp summary::-webkit-details-marker{display:none}
    <div class="msg w" id="cMsg"></div>
   </div>
  </details>
+</div>
+
+<div class="sheet" id="mSheet" role="dialog" aria-modal="true" aria-labelledby="mT">
+ <div class="grab"></div>
+ <div class="phd"><div><h3 id="mT">الأوضاع</h3><p>غيّر اسم أي وضع، واختر الأيام اللي يشتغل فيها لحاله كل أسبوع.</p></div></div>
+ <div class="grp" id="mList"></div>
+ <p class="note">مثال: «دوام» من الأحد للخميس، و«إجازة» الجمعة والسبت. بعدها المنبهات تتبدّل كل يوم لحالها، وما تحتاج تضغط شي. بس اضغط «طبّق على جوالي» مرة بعد ما تخلص.</p>
+ <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
 </div>
 
 <div class="sheet" id="imSheet" role="dialog" aria-modal="true" aria-labelledby="imT">
@@ -543,6 +556,7 @@ function render(){
  rows();week();iosGuide();friUpd();apUpd();myUpd();cur=null;tick();
 }
 function rows(){
+ if(typeof autoMode==='function'&&S.mnames)autoMode();
  const c=city(),now=new Date(),tmr=now>T.isha,D=tmr?addDay(day,1):day,TT=tmr?TM:T,dk=dkey(D),td=plan(2,false)[dk]||{},td0=plan(2,true)[dk]||{};
  rows.d=dk;rows.tmr=tmr;
  $('rowsT').textContent=tmr?'صلوات بكرة':'صلوات اليوم';
@@ -621,8 +635,9 @@ const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
-  PR.forEach(p=>{const a=S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
-  if(S.fri.on&&isFri(di))e['• قبل الجمعة · '+S.fri.before+' د']=stamp(new Date(+t.dhuhr-S.fri.before*6e4),c.tz);
+  const DM=dayMode(di),AL=DM?DM.al:S.al,FR=DM&&DM.fri&&DM.fri.before?DM.fri:S.fri;
+  PR.forEach(p=>{const a=AL[p.k]||S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
+  if(FR.on&&isFri(di))e['• قبل الجمعة · '+FR.before+' د']=stamp(new Date(+t.dhuhr-FR.before*6e4),c.tz);
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
   if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
   out[dkey(di)]=e}
@@ -881,16 +896,28 @@ segSet();iLink();render();setInterval(tick,1000);
 if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
 
 /* modes */
-const MODES=['دوام','إجازة','سفر'];
+const MIDS=['m0','m1','m2'];
+(function(){if(!S.mnames)S.mnames={m0:'دوام',m1:'إجازة',m2:'سفر'};if(!S.modes)S.modes={};if(!S.mdays)S.mdays={};
+ const old={'دوام':'m0','إجازة':'m1','سفر':'m2'};Object.keys(old).forEach(n=>{if(S.modes[n]){S.modes[old[n]]=S.modes[n];delete S.modes[n]}if(S.mode===n)S.mode=old[n]})})();
+const mName=id=>S.mnames[id]||id;
+function dayMode(di){const id=S.mdays&&S.mdays[wdOf(di)];if(!id||!S.modes||!S.modes[id])return null;return id===S.mode?{al:S.al,fri:S.fri}:S.modes[id]}
 function snap(){const al={};PR.forEach(p=>{al[p.k]=JSON.parse(JSON.stringify(S.al[p.k]))});return {al,fri:JSON.parse(JSON.stringify(S.fri||{}))}}
-function modesUpd(){if(!S.modes)S.modes={};$('modes').innerHTML=MODES.map(m=>`<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${m}<small>${S.mode===m?'شغّال':S.modes[m]?'محفوظ':'جديد'}</small></button>`).join('')}
-function setMode(m,quiet){if(!S.modes)S.modes={};
+const SW=i=>WD[i].replace(/^ال/,'');
+function daysTxt(id){const d=[0,1,2,3,4,5,6].filter(i=>S.mdays[i]===id);if(!d.length)return '';if(d.join()==='0,1,2,3,4')return 'الأحد–الخميس';if(d.join()==='5,6')return 'الجمعة والسبت';if(d.length===7)return 'كل الأيام';return d.map(SW).join('، ')}
+function modesUpd(){$('modes').innerHTML=MIDS.map(m=>{const dt=daysTxt(m);return `<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${esc(mName(m))}<small>${dt||(S.mode===m?'شغّال':S.modes[m]?'محفوظ':'جديد')}</small></button>`}).join('')+`<button type="button" class="medit" id="mEdit" aria-label="عدّل الأوضاع"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>`}
+function loadMode(m){const v=S.modes[m];if(v){PR.forEach(p=>{if(v.al[p.k])S.al[p.k]=JSON.parse(JSON.stringify(v.al[p.k]))});if(v.fri&&v.fri.before)S.fri=JSON.parse(JSON.stringify(v.fri))}}
+function setMode(m,quiet){
  if(S.mode&&S.mode!==m)S.modes[S.mode]=snap();
- if(S.modes[m]){const v=S.modes[m];PR.forEach(p=>{if(v.al[p.k])S.al[p.k]=JSON.parse(JSON.stringify(v.al[p.k]))});if(v.fri)S.fri=JSON.parse(JSON.stringify(v.fri))}
- const isNew=!S.modes[m];S.mode=m;S.modes[m]=snap();changed();modesUpd();buzz(15);
- if(!quiet)cReply(isNew?`صار وضع «${m}» شغّال، وحفظت فيه إعداداتك الحالية. أي تعديل تسويه الحين ينحفظ فيه.`:`رجعت لوضع «${m}» بإعداداته.`,true)}
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(S.mode===b.dataset.mode)return;cSave();setMode(b.dataset.mode)});
-modesUpd();
+ const isNew=!S.modes[m];loadMode(m);S.mode=m;S.modes[m]=snap();changed();modesUpd();buzz(15);
+ if(!quiet)cReply(isNew?`صار وضع «${esc(mName(m))}» شغّال، وحفظت فيه إعداداتك الحالية. أي تعديل تسويه الحين ينحفظ فيه.`:`رجعت لوضع «${esc(mName(m))}» بإعداداته.`,true)}
+function autoMode(force){if(!S.mdays)return;const k=dkey(day);if(!force&&S.mlast===k)return;S.mlast=k;save();const id=S.mdays[wdOf(day)];if(!id||id===S.mode||!S.modes[id])return;if(S.mode)S.modes[S.mode]=snap();loadMode(id);S.mode=id;save();modesUpd()}
+$('modes').addEventListener('click',e=>{if(e.target.closest('#mEdit')){mFill();show('mSheet');return}const b=e.target.closest('[data-mode]');if(!b)return;if(S.mode===b.dataset.mode)return;cSave();setMode(b.dataset.mode)});
+function mFill(){$('mList').innerHTML=MIDS.map(m=>`<div class="mrow"><input class="mname" data-mn="${m}" value="${esc(mName(m))}" maxlength="14" aria-label="اسم الوضع"><div class="opts hsc">${[6,0,1,2,3,4,5].map(i=>`<button type="button" data-md="${m}|${i}" aria-pressed="${S.mdays[i]===m}">${SW(i)}</button>`).join('')}</div></div>`).join('')}
+$('mList').addEventListener('input',e=>{const id=e.target.dataset.mn;if(!id)return;S.mnames[id]=e.target.value.trim()||({m0:'دوام',m1:'إجازة',m2:'سفر'})[id];save();modesUpd()});
+$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const[m,i]=b.dataset.md.split('|');
+ if(S.mdays[i]===m)delete S.mdays[i];else{S.mdays[i]=m;if(!S.modes[m])S.modes[m]=snap()}
+ buzz();save();mFill();modesUpd();autoMode(true);rows();dirty()});
+modesUpd();autoMode(true);
 
 /* text and voice commands */
 let CU=null;
@@ -908,7 +935,7 @@ function cPr(t){const out=[];
 function cDay(t){if(/بكر[ةه]|غدا|باكر/.test(t))return addDay(day,1);if(/اليوم|الليل[ةه]|الحين|هالمر[ةه]/.test(t))return day;return null}
 function pn(k){return P.find(x=>x.k===k).n}
 function cRun(raw){const t=raw.trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');if(!t)return;
- const md=MODES.find(m=>t.includes(m.replace(/[إأآ]/g,'ا')));
+ const md=MIDS.find(m=>t.includes(mName(m).replace(/[إأآ]/g,'ا').replace(/ى/g,'ي')));
  if(md&&/وضع|حول|شغل|خل/.test(t)||md&&t.length<12){cSave();setMode(md);return}
  const ks=cPr(t),n=cNum(t),d=cDay(t);
  const OFF=/طف|اطف|وقف|سكر|قفل|الغ|شيل|بدون/.test(t),ON=/شغل|فعل|رجع|ابي منبه|حط منبه/.test(t),ADD=/زيد|ضيف|اضف|منبه ثاني|كمان|زياد/.test(t);
@@ -968,7 +995,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='19';
+const APPV='20';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
