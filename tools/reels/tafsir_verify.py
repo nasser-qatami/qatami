@@ -6,8 +6,8 @@ Run from the repo root:  python3 tools/reels/tafsir_verify.py"""
 import json, re, subprocess, sys, os, unicodedata, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 def n2(x):
-    x = unicodedata.normalize('NFKC', x)
-    return re.sub(r'[^ء-ي ]', '', re.sub('[ً-ٰٟـۖ-ۭ]', '', x)).replace('أ','ا').replace('إ','ا').replace('آ','ا').replace('ى','ي').replace('ة','ه').replace('ٱ','ا')
+    x = unicodedata.normalize('NFKC', re.sub(r'<[^>]+>', '', x))   # drop HTML tags (<span class="brown">) before comparing
+    return ' '.join(re.sub(r'[^ء-ي ]', '', re.sub('[ً-ٰٟـۖ-ۭ]', '', x)).replace('أ','ا').replace('إ','ا').replace('آ','ا').replace('ى','ي').replace('ة','ه').replace('ٱ','ا').split())
 def curl(u):
     # retry: a failed fetch used to show up as a false "NOT FOUND"
     for i in range(5):

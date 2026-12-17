@@ -84,7 +84,10 @@ def stats_moments():
         keep.append(r)
     return keep
 
+SKIP_KEYS = ("1446",)   # owner: no clips from the 1446 recordings (on purpose), even if people mark them
+
 def used(key, t):
+    if any(x in key for x in SKIP_KEYS): return True
     for r in REELS:
         if r.get("key") == key and r["off"] - 40 <= t <= r["off"] + r["dur"] + 20: return True
     return any(x["key"] == key and abs(x["t"] - t) < 40 for x in REJ)
@@ -319,7 +322,7 @@ def build(key, t):
     if len(W) < 20: return None, "no speech"
     # a moment inside Al-Fatiha (start of a prayer): take the surah read right after it instead (no Fatiha clips)
     fat = [m for m in match(W, 1) if m["v"] >= 5 and m["r"] >= 0.8]
-    if fat and min(m["s"] for m in fat) - 6 <= t <= max(m["e"] for m in fat) + 4:
+    if fat and min(m["s"] for m in fat) - 30 <= t <= max(m["e"] for m in fat) + 4:   # -30: a mark at 0:00 comes before ayah 5
         t = max(m["e"] for m in fat) + 12; log(f"  moment is in Al-Fatiha -> using the surah after it (t={t:.0f})")
     for sur in guess_surahs(tr, t, W):
         ms = match(W, sur)
