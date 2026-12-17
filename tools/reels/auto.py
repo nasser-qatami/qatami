@@ -330,7 +330,8 @@ def build(key, t):
     # a moment inside Al-Fatiha (start of a prayer): take the surah read right after it instead (no Fatiha clips)
     fat = [m for m in match(W, 1) if m["v"] >= 5 and m["r"] >= 0.8]
     if fat and min(m["s"] for m in fat) - 30 <= t <= max(m["e"] for m in fat) + 4:   # -30: a mark at 0:00 comes before ayah 5
-        t = max(m["e"] for m in fat) + 12; log(f"  moment is in Al-Fatiha -> using the surah after it (t={t:.0f})")
+        # +12 s for "Amin"; whisper often misses ayah 7 (~10 s), then the moment would land before the next surah starts
+        t = max(m["e"] for m in fat) + 12 + (10 if max(m["v"] for m in fat) < 7 else 0); log(f"  moment is in Al-Fatiha -> using the surah after it (t={t:.0f})")
     for sur in guess_surahs(tr, t, W):
         ms = match(W, sur)
         ch = chain(ms, t, sur)
