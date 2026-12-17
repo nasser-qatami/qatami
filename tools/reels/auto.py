@@ -318,7 +318,11 @@ def build(key, t):
     if key not in BY: return None, "unknown key"
     c, tr = BY[key]; src = tr.get("url")
     if not src or "youtube" in src: return None, "no audio url"
-    a = max(0, t - 60); W = words(pcm(src, a, 290), a)
+    a = max(0, t - 60); x = pcm(src, a, 290)
+    # empty audio = the download failed (e.g. the host is blocked by the network policy): report it as an error so the mark
+    # is NOT added to rejected.json and is tried again next run (it used to be rejected forever as "no speech")
+    if len(x) < SR: return None, f"error: could not download audio from {src.split('/')[2]}"
+    W = words(x, a)
     if len(W) < 20: return None, "no speech"
     # a moment inside Al-Fatiha (start of a prayer): take the surah read right after it instead (no Fatiha clips)
     fat = [m for m in match(W, 1) if m["v"] >= 5 and m["r"] >= 0.8]
@@ -428,4 +432,6 @@ if made and not A.dry:
     log("tafsir:", (p.stdout or p.stderr)[-300:])
     try: REELS = json.load(open(RJ, encoding="utf-8"))
     except Exception: pass
-print(json.dumps({"made": made, "skipped": skipped, "total": len(REELS)}, ensure_ascii=False))
+blocked = sorted({x["why"].split("from ")[-1] for x in skipped if "could not download" in x["why"]})
+if blocked: log("WARNING: audio host(s) unreachable, marks kept for the next run:", ", ".join(blocked))
+print(json.dumps({"made": made, "skipped": skipped, "total": len(REELS), "unreachable_hosts": blocked}, ensure_ascii=False))
