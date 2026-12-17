@@ -272,6 +272,15 @@ details.grp summary::-webkit-details-marker{display:none}
 .adv[open] summary .chev{transform:rotate(-90deg)}
 .adv .pl{border-top:1px solid var(--line)}
 #pSheet .two{margin-top:12px}
+:where(button,.btn,a.btn,label.ar,#rows .row,.lrow,.modes button,.cic,.opts button){-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease}
+:where(button,.btn,a.btn,#rows .row,.lrow,.modes button,.cic,.opts button):active{transform:scale(.96)}
+.crep,.lrn{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+#rows .row{animation:rin .4s cubic-bezier(.2,.8,.2,1) backwards}
+#rows .row:nth-child(2){animation-delay:.03s}#rows .row:nth-child(3){animation-delay:.06s}#rows .row:nth-child(4){animation-delay:.09s}#rows .row:nth-child(5){animation-delay:.12s}#rows .row:nth-child(6){animation-delay:.15s}#rows .row:nth-child(7){animation-delay:.18s}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}}
+.alc{transition:background-color .3s,color .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .cmd{margin-top:14px;display:grid;gap:10px}
 .cbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px 5px 5px 6px;margin:0}
 .cbar input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:inherit;padding:10px 10px;outline:none}
@@ -918,13 +927,23 @@ function cRun(raw){const t=raw.trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'�
  changed();buzz(15);$('cIn').value='';cReply('تم ✓ '+done.join('، ')+'.',true)}
 $('cForm').addEventListener('submit',e=>{e.preventDefault();cRun($('cIn').value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){$('cMic').hidden=false;let rec=null;
- $('cMic').addEventListener('click',()=>{if(rec){rec.stop();return}
-  rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.maxAlternatives=1;$('cMic').classList.add('rec');$('cIn').placeholder='أسمعك…';
-  rec.onresult=e=>{const r=e.results[e.results.length-1];$('cIn').value=r[0].transcript;if(r.isFinal)cRun(r[0].transcript)};
-  rec.onerror=()=>{cReply('ما قدرت أسمعك. تأكد إن الموقع مسموح له يستخدم الميكروفون، أو اكتب بدل ما تتكلم.',false)};
-  rec.onend=()=>{rec=null;$('cMic').classList.remove('rec');$('cIn').placeholder='اكتب وش تبي: طفّ العشاء الليلة'};
-  try{rec.start()}catch(e){rec=null;$('cMic').classList.remove('rec')}})}
+$('cMic').hidden=false;
+let rec=null,recT=null,heard='';
+function micOff(){clearTimeout(recT);recT=null;const r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}$('cMic').classList.remove('rec');$('cMic').setAttribute('aria-label','تكلّم');$('cIn').placeholder='اكتب وش تبي: طفّ العشاء الليلة'}
+function micFail(why){micOff();cReply(why+'<br>تقدر تضغط على الخانة فوق، وتستخدم <b>مايك الكيبورد</b> (جنب المسافة)، وتتكلّم.',false);setTimeout(()=>$('cIn').focus(),50)}
+$('cMic').addEventListener('click',()=>{
+ if(rec){const h=heard;micOff();if(h)cRun(h);else $('cRep').hidden=true;return}
+ if(!SR){micFail('جوالك ما يسمح للموقع يسمع صوتك مباشرة.');return}
+ heard='';
+ try{rec=new SR()}catch(e){micFail('ما قدرت أشغّل المايك.');return}
+ rec.lang='ar-SA';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ $('cMic').classList.add('rec');$('cMic').setAttribute('aria-label','وقّف');$('cIn').value='';$('cIn').placeholder='أسمعك… تكلّم الحين';
+ const r=$('cRep');r.hidden=false;r.innerHTML='<div><b>أسمعك…</b> قل مثلًا: «طفّ العصر». واضغط المايك مرة ثانية إذا خلصت.</div>';
+ rec.onresult=e=>{const x=e.results[e.results.length-1];heard=x[0].transcript;$('cIn').value=heard;clearTimeout(recT);recT=setTimeout(()=>{const h=heard;micOff();if(h)cRun(h)},2500);if(x.isFinal){const h=heard;micOff();cRun(h)}};
+ rec.onerror=e=>{const c=e&&e.error;micFail(c==='not-allowed'||c==='service-not-allowed'?'المايك مقفل على الموقع. من الإعدادات ← سفاري ← الميكروفون، خلّه «سماح».':c==='no-speech'?'ما سمعت شي.':'ما قدرت أسمعك.')};
+ rec.onend=()=>{if(!rec)return;const h=heard;micOff();if(h)cRun(h);else micFail('ما سمعت شي.')};
+ recT=setTimeout(()=>{if(rec&&!heard)micFail('المايك ما اشتغل من الموقع على جوالك.')},7000);
+ try{rec.start()}catch(e){micFail('ما قدرت أشغّل المايك.')}});
 
 /* share settings */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -949,7 +968,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='18';
+const APPV='19';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
