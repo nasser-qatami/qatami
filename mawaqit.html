@@ -125,6 +125,15 @@ button.row:active{background:#f6f3ec}
 </style>
 <main class="wrap" id="today">
  <div class="lrn" id="lrn" hidden></div>
+ <div class="cmd">
+  <form class="cbar" id="cForm" autocomplete="off">
+   <input id="cIn" type="text" placeholder="اكتب وش تبي: طفّ العشاء الليلة" aria-label="اكتب وش تبي">
+   <button type="button" class="cic" id="cMic" aria-label="تكلّم" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <button type="submit" class="cic go" aria-label="نفّذ"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+  </form>
+  <div class="crep" id="cRep" hidden></div>
+  <div class="modes" id="modes"></div>
+ </div>
  <div class="sec" id="rowsT">صلوات اليوم</div>
  <div class="grp" id="rows"></div>
 </main>
@@ -263,6 +272,21 @@ details.grp summary::-webkit-details-marker{display:none}
 .adv[open] summary .chev{transform:rotate(-90deg)}
 .adv .pl{border-top:1px solid var(--line)}
 #pSheet .two{margin-top:12px}
+.cmd{margin-top:14px;display:grid;gap:10px}
+.cbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px 5px 5px 6px;margin:0}
+.cbar input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:inherit;padding:10px 10px;outline:none}
+.cic{width:40px;height:40px;border-radius:13px;border:0;display:grid;place-items:center;background:var(--gl);color:var(--g);flex:none;cursor:pointer}
+.cic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cic.go{background:var(--g);color:#fff}
+.cic.rec{background:#c0392b;color:#fff;animation:pls 1s infinite}
+@keyframes pls{50%{opacity:.6}}
+.crep{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.6;display:grid;gap:10px}
+.crep .cb{display:flex;gap:8px}.crep .cb .btn{min-height:40px;font-size:14px}
+.modes{display:flex;gap:8px}
+.modes button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600;font-size:14px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.modes button small{font-weight:500;font-size:11px;color:var(--mut)}
+.modes button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+.modes button[aria-pressed="true"] small{color:#ffffffbb}
 .lrn{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
 .lrn .lh{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.6}
 .lrn .lh .tile svg{stroke:currentColor;width:20px;height:20px}
@@ -679,7 +703,7 @@ $('lrn').addEventListener('click',e=>{if(!LS)return;
  if(e.target.closest('#lrnY')){const k=LS.k,w=LS.w,a=S.al[k];a.wd=(a.wd||[]).concat(w);changed();buzz(20);
   $('lrn').dataset.done=1;$('lrn').hidden=false;$('lrn').innerHTML=`<div class="lh"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>تم، صار منبه ${P.find(x=>x.k===k).n} مطفي ${KL(w)}. تقدر ترجعه من صفحة الصلاة.</span></div><button class="btn g" id="lrnA" type="button">طبّق على جوالي</button>`;LS=null}
  if(e.target.closest('#lrnA')){$('apBtn').click();setTimeout(()=>{delete $('lrn').dataset.done;lrn()},1500)}});
-function changed(){save();rows();if(pk&&$('pSheet').classList.contains('on'))fillAct();iosGuide();friUpd();dirty();cur=null;tick()}
+function changed(){if(S.mode&&S.modes)S.modes[S.mode]=snap();save();rows();if(pk&&$('pSheet').classList.contains('on'))fillAct();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
 $('rows').addEventListener('change',e=>{const k=e.target.dataset.sw;if(!k)return;S.al[k].on=e.target.checked;buzz(12);changed()});
 $('rows').addEventListener('keydown',e=>{const r=e.target.closest('.row[data-k]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(r.dataset.k)}});
@@ -847,6 +871,61 @@ const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs
 segSet();iLink();render();setInterval(tick,1000);
 if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
 
+/* modes */
+const MODES=['دوام','إجازة','سفر'];
+function snap(){const al={};PR.forEach(p=>{al[p.k]=JSON.parse(JSON.stringify(S.al[p.k]))});return {al,fri:JSON.parse(JSON.stringify(S.fri||{}))}}
+function modesUpd(){if(!S.modes)S.modes={};$('modes').innerHTML=MODES.map(m=>`<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${m}<small>${S.mode===m?'شغّال':S.modes[m]?'محفوظ':'جديد'}</small></button>`).join('')}
+function setMode(m,quiet){if(!S.modes)S.modes={};
+ if(S.mode&&S.mode!==m)S.modes[S.mode]=snap();
+ if(S.modes[m]){const v=S.modes[m];PR.forEach(p=>{if(v.al[p.k])S.al[p.k]=JSON.parse(JSON.stringify(v.al[p.k]))});if(v.fri)S.fri=JSON.parse(JSON.stringify(v.fri))}
+ const isNew=!S.modes[m];S.mode=m;S.modes[m]=snap();changed();modesUpd();buzz(15);
+ if(!quiet)cReply(isNew?`صار وضع «${m}» شغّال، وحفظت فيه إعداداتك الحالية. أي تعديل تسويه الحين ينحفظ فيه.`:`رجعت لوضع «${m}» بإعداداته.`,true)}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(S.mode===b.dataset.mode)return;cSave();setMode(b.dataset.mode)});
+modesUpd();
+
+/* text and voice commands */
+let CU=null;
+function cSave(){CU=JSON.stringify({al:S.al,fri:S.fri,skip:S.skip,mode:S.mode,modes:S.modes})}
+function cReply(html,undo){const r=$('cRep');r.hidden=false;r.innerHTML=`<div>${html}</div><div class="cb">${undo&&CU?'<button class="btn l" type="button" id="cUndo">تراجع</button>':''}${S.dirty?'<button class="btn g" type="button" id="cAp">طبّق على جوالي</button>':''}</div>`}
+$('cRep').addEventListener('click',e=>{
+ if(e.target.closest('#cUndo')&&CU){const o=JSON.parse(CU);S.al=o.al;S.fri=o.fri;S.skip=o.skip;S.mode=o.mode;S.modes=o.modes;CU=null;changed();modesUpd();cReply('رجّعتها مثل ما كانت.',false)}
+ if(e.target.closest('#cAp')){$('apBtn').click();setTimeout(()=>{$('cRep').hidden=true},800)}});
+const AN={'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
+const NW=[['ربع ساعة',15],['ربع',15],['نص ساعة',30],['نصف ساعة',30],['نص',30],['ساعة',60],['عشرين',20],['عشرين',20],['خمسة وعشرين',25],['خمسطعش',15],['خمستعش',15],['خمسة عشر',15],['خمس عشرة',15],['عشر',10],['خمس',5],['ثلاث',3],['دقيقتين',2]];
+function cNum(t){t=t.replace(/[٠-٩]/g,d=>AN[d]);const m=t.match(/(\d{1,3})/);if(m)return +m[1];for(const[w,n]of NW)if(t.includes(w))return n;return null}
+function cPr(t){const out=[];
+ if(/الكل|كل الصلوات|كلها|جميع/.test(t))return PR.map(p=>p.k);
+ [['fajr',/فجر/],['dhuhr',/ظهر|جمع[ةه]/],['asr',/عصر/],['maghrib',/مغرب/],['isha',/عشا/]].forEach(([k,r])=>{if(r.test(t))out.push(k)});return out}
+function cDay(t){if(/بكر[ةه]|غدا|باكر/.test(t))return addDay(day,1);if(/اليوم|الليل[ةه]|الحين|هالمر[ةه]/.test(t))return day;return null}
+function pn(k){return P.find(x=>x.k===k).n}
+function cRun(raw){const t=raw.trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');if(!t)return;
+ const md=MODES.find(m=>t.includes(m.replace(/[إأآ]/g,'ا')));
+ if(md&&/وضع|حول|شغل|خل/.test(t)||md&&t.length<12){cSave();setMode(md);return}
+ const ks=cPr(t),n=cNum(t),d=cDay(t);
+ const OFF=/طف|اطف|وقف|سكر|قفل|الغ|شيل|بدون/.test(t),ON=/شغل|فعل|رجع|ابي منبه|حط منبه/.test(t),ADD=/زيد|ضيف|اضف|منبه ثاني|كمان|زياد/.test(t);
+ if(!ks.length){cReply('ما عرفت أي صلاة تقصد. جرّب مثلًا: «طفّ العشاء الليلة» أو «الفجر بعد ربع ساعة».',false);return}
+ cSave();const done=[];
+ const P2=/اسبوع/.test(t)?7:/شهر/.test(t)?30:/(\d+|[٠-٩]+|ثلاث|خمس)\s*(ايام|يوم)/.test(t)?(cNum(t)||3):0;
+ ks.forEach(k=>{const a=S.al[k];
+  if(OFF&&P2){a.pause=dkey(addDay(day,P2-1));done.push(`وقفت ${pn(k)} ${P2==7?'أسبوع':P2==30?'شهر':P2+' أيام'}`);return}
+  if(OFF&&d){const dk=dkey(d),all=plan(2,true)[dk]||{},nm='• '+pname(k,d)+' ·';let c=0;Object.keys(all).forEach(l=>{if(l.startsWith(nm)){S.skip[dk+'|'+l]=true;c++}});S.hist[dk+'|'+k]=1;done.push(`طفيت ${pn(k)} ${d===day?'اليوم':'بكرة'} بس${c?'':' (ما كان له منبه)'}`);return}
+  if(OFF){a.on=false;done.push(`قفلت منبه ${pn(k)}`);return}
+  if(ADD&&n!=null){a.on=true;if(!a.ex.includes(n)&&n!==a.off)a.ex.push(n);done.push(`أضفت منبه ثاني لصلاة ${pn(k)} بعد ${n} د`);return}
+  if(n!=null||/مع الاذان/.test(t)){a.on=true;a.off=/مع الاذان/.test(t)?0:n;a.pause='';done.push(`${pn(k)}: المنبه ${a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان'}`);return}
+  if(ON){a.on=true;a.pause='';done.push(`شغّلت منبه ${pn(k)}`);return}
+ });
+ if(!done.length){CU=null;cReply('فهمت الصلاة بس ما فهمت وش تبي فيها. جرّب: «طفّ»، «شغّل»، «بعد 10»، «زيد منبه بعد 20».',false);return}
+ changed();buzz(15);$('cIn').value='';cReply('تم ✓ '+done.join('، ')+'.',true)}
+$('cForm').addEventListener('submit',e=>{e.preventDefault();cRun($('cIn').value)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('cMic').hidden=false;let rec=null;
+ $('cMic').addEventListener('click',()=>{if(rec){rec.stop();return}
+  rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.maxAlternatives=1;$('cMic').classList.add('rec');$('cIn').placeholder='أسمعك…';
+  rec.onresult=e=>{const r=e.results[e.results.length-1];$('cIn').value=r[0].transcript;if(r.isFinal)cRun(r[0].transcript)};
+  rec.onerror=()=>{cReply('ما قدرت أسمعك. تأكد إن الموقع مسموح له يستخدم الميكروفون، أو اكتب بدل ما تتكلم.',false)};
+  rec.onend=()=>{rec=null;$('cMic').classList.remove('rec');$('cIn').placeholder='اكتب وش تبي: طفّ العشاء الليلة'};
+  try{rec.start()}catch(e){rec=null;$('cMic').classList.remove('rec')}})}
+
 /* share settings */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -870,7 +949,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='17';
+const APPV='18';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
