@@ -2714,6 +2714,8 @@ document.addEventListener("click", e => { if (e.target.closest('a[href="#reels"]
 document.addEventListener("touchend", e => { if (e.target.closest('a[href="#reels"],a[href^="#reels-"]')) reelUnlock(); }, true);
 window.reelHook = {
   audio: () => reelAudio || (reelAudio = new Audio()),
+  /* the clips page asks for a fresh copy after the listener changes the order (random / newest) */
+  reorder: () => { setTimeout(() => { const bx = document.getElementById("reels"); if (bx) bx.remove(); if (reelAudio) { try { reelAudio.pause(); reelAudio.removeAttribute("src"); reelAudio.load(); } catch {} } try { history.replaceState(null, "", "#reels"); } catch {} reelsSync(""); }, 0); },
   stat: (p, t) => stat(p, t),
   url: () => location.origin + location.pathname,
   at: k => { try { history.replaceState(null, "", "#reels-" + k); } catch {} },

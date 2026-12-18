@@ -199,6 +199,16 @@ html.day .tfb{background:linear-gradient(180deg,#FBF4DC,#EADBB0);color:#8F6A22;b
 /* while the page waits hidden behind the home screen, nothing moves */
 html:not(.on) *,html:not(.on) *::before,html:not(.on) *::after{animation-play-state:paused!important}
 .reel:not(.act) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* order switch: random / newest */
+.ord{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(14,11,7,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(245,220,150,.28)}
+.ord button{display:flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:600;color:rgba(245,220,150,.7);background:none;border:0;border-radius:999px;padding:5px 11px;cursor:pointer}
+.ord button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ord button.on{background:linear-gradient(90deg,#C9A24B,#F0D78C);color:#2A1D0C}
+.nm .nw{font-weight:700;color:#F0D78C;margin-inline-end:6px;direction:rtl}
+.day .ord{background:rgba(255,253,246,.72);border-color:rgba(143,106,34,.4)}
+.day .ord button{color:#8A6A2A}.day .ord button.on{color:#2A1D0C}
+.day .nm .nw{color:#8F6A22}
 </style>
 <body><svg width="0" height="0" style="position:absolute"><defs>
 <pattern id="lat" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="#E3C36A" stroke-width=".7" opacity=".16"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/></g></pattern>
@@ -212,7 +222,12 @@ html:not(.on) *,html:not(.on) *::before,html:not(.on) *::after{animation-play-st
 /* fresh list when the network answers quickly, otherwise the saved copy, so a slow connection never holds the page */
 const RJ=new Promise((ok,no)=>{const t=setTimeout(()=>caches.open("qtm-reels-json").then(c=>c.match("reels.json")).then(h=>h?ok(h):f.then(ok,no)),1200),f=fetch("reels.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;clearTimeout(t);try{const cp=r.clone();caches.open("qtm-reels-json").then(c=>c.put("reels.json",cp))}catch{}return r});f.then(ok,()=>{clearTimeout(t);caches.open("qtm-reels-json").then(c=>c.match("reels.json")).then(h=>h?ok(h):no())})});
 RJ.then(r=>r.json()).then(D=>{
-for(let i=D.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[D[i],D[j]]=[D[j],D[i]]} // ترتيب عشوائي كل مرة
+/* order chosen by the listener: random (default) or newest first */
+ let ORD='rnd';try{ORD=localStorage.getItem('qtm:rord')==='new'?'new':'rnd'}catch{}
+ if(ORD==='new'){D.forEach((r,i)=>r._o=i);D.sort((a,b)=>(b.add||'').localeCompare(a.add||'')||a._o-b._o)}
+ else for(let i=D.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[D[i],D[j]]=[D[j],D[i]]}
+ const ordBtn=`<span class="ord" role="group" aria-label="ترتيب النفحات"><button type="button" data-ord="rnd" aria-pressed="${ORD==='rnd'}"${ORD==='rnd'?' class="on"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8.2 16 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>عشوائي</button><button type="button" data-ord="new" aria-pressed="${ORD==='new'}"${ORD==='new'?' class="on"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>الأحدث</button></span>`;
+ const NEWD=(()=>{const d=new Date();d.setDate(d.getDate()-7);return d.toISOString().slice(0,10)})();
 const CL=/[\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF][\u064B-\u065F\u0670\u06D6-\u06ED\u0640]*/g;
 function wordsHtml(a){const W=a.text.split(" ");return W.map((w,x)=>{const ls=w.match(CL)||[w],ts=a.w[x],nx=a.w[x+1],cap=Math.max(.5,.42*ls.length),te=Math.min(nx!==undefined?nx:ts+cap,ts+cap);
   const wt=ls.map((l,i)=>(/^[\u0627\u0622\u0648\u064A\u0649]/.test(l)&&!/[\u064E\u064F\u0650\u0651\u0652\u0653]/.test(l.slice(1))?1.7:1)*(i===ls.length-1?1.4:1)),sum=wt.reduce((p,q)=>p+q,0);let acc=0;
@@ -227,8 +242,8 @@ document.getElementById("feed").innerHTML=D.map((r,i)=>{
  const meta=`<div class="meta"><span><b>الشيخ ناصر القطامي</b> · ${r.src}</span><span data-time>${fmt(0)}</span></div>`;
  const full=`<div class="row">${ib('hr','lk','أعجبني')}${ib('mk','mk','علامة')}${ib('sh','sh','مشاركة')}<button class="full">اسمع الليلة كاملة</button></div>`;
  const dots=r.ay.length>1?`<div class="dots">${r.ay.map(()=>'<b></b>').join('')}</div>`:'';
- if(r.video) return `<section class="reel vd" data-i="${i}"><video src="${r.file}" playsinline muted preload="metadata"></video><div class="frm" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg></div><div class="top"><span class="pill">نَبَأٌ عَظِيم</span><span class="nm">${i+1} / ${D.length}</span></div><div class="glass"><div class="gt"><div class="sn">سورة ${r.surah}<small>الآيات ${r.range}</small></div><div class="who"><b>الشيخ ناصر القطامي</b><span>${r.src}</span></div></div><div class="prog rtl"><i></i></div><div class="tm"><span data-time>${fmt(0)}</span><span>${fmt(r.dur)}</span></div>${full}</div></section>`;
- return `<section class="reel au" data-i="${i}"><svg class="lat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#lat)"/></svg><svg class="star"><use href="#st"/></svg><div class="glow"></div><div class="frm" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg></div><div class="top"><span class="pill">نَبَأٌ عَظِيم</span><span class="nm">${i+1} / ${D.length}</span></div><div class="ayat">${ay}</div>${dots}<div class="glass"><div class="gt"><div class="sn">سورة ${r.surah}<small>الآيات ${r.range}</small></div><div class="who"><b>الشيخ ناصر القطامي</b><span>${r.src}</span></div></div><div class="prog rtl"><i></i></div><div class="tm"><span data-time>${fmt(0)}</span><span>${fmt(r.dur)}</span></div>${full}</div></section>`;
+ if(r.video) return `<section class="reel vd" data-i="${i}"><video src="${r.file}" playsinline muted preload="metadata"></video><div class="frm" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg></div><div class="top"><span class="pill">نَبَأٌ عَظِيم</span>${ordBtn}<span class="nm">${(r.add||"")>=NEWD?'<b class="nw">جديدة</b>':""}${i+1} / ${D.length}</span></div><div class="glass"><div class="gt"><div class="sn">سورة ${r.surah}<small>الآيات ${r.range}</small></div><div class="who"><b>الشيخ ناصر القطامي</b><span>${r.src}</span></div></div><div class="prog rtl"><i></i></div><div class="tm"><span data-time>${fmt(0)}</span><span>${fmt(r.dur)}</span></div>${full}</div></section>`;
+ return `<section class="reel au" data-i="${i}"><svg class="lat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#lat)"/></svg><svg class="star"><use href="#st"/></svg><div class="glow"></div><div class="frm" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg><svg viewBox="0 0 40 40"><use href="#cn"/></svg></div><div class="top"><span class="pill">نَبَأٌ عَظِيم</span>${ordBtn}<span class="nm">${(r.add||"")>=NEWD?'<b class="nw">جديدة</b>':""}${i+1} / ${D.length}</span></div><div class="ayat">${ay}</div>${dots}<div class="glass"><div class="gt"><div class="sn">سورة ${r.surah}<small>الآيات ${r.range}</small></div><div class="who"><b>الشيخ ناصر القطامي</b><span>${r.src}</span></div></div><div class="prog rtl"><i></i></div><div class="tm"><span data-time>${fmt(0)}</span><span>${fmt(r.dur)}</span></div>${full}</div></section>`;
 }).join("");
 const UP='<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',XX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 document.querySelectorAll('.reel').forEach((el,i)=>{const r=D[i];if(!r.ay.some(a=>a.tf))return;
@@ -298,7 +313,7 @@ function go(i){if(i===cur)return;const prev=cur;secs.forEach((x,j)=>{if(j!==i&&(
 let pend=0,want=-1;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){want=secs.indexOf(e.target);clearTimeout(pend);if(cur<0)go(want);else pend=setTimeout(()=>go(want),160)}}),{threshold:[.6]});
 let started=false;
 if(location.hash==='#warm'&&D[0]){try{D[0].aud&&fetch(D[0].aud,{cache:'force-cache'}).catch(()=>{})}catch{}}
-function start(k){if(started)return;started=true;document.documentElement.classList.add('on');const i=D.findIndex(r=>r.k===k);if(i>0){near(i);nearFit();secs[i].scrollIntoView()}setTimeout(()=>secs.forEach(x=>io.observe(x)),60)}
+function start(k){if(started)return;started=true;try{if(sessionStorage.getItem('qtm:rtop')){sessionStorage.removeItem('qtm:rtop');k=''}}catch{}document.documentElement.classList.add('on');const i=D.findIndex(r=>r.k===k);if(i>0){near(i);nearFit();secs[i].scrollIntoView()}setTimeout(()=>secs.forEach(x=>io.observe(x)),60)}
 if(location.hash!=='#warm')start(location.hash.slice(1));
 addEventListener('message',e=>{if(e.data&&e.data.t==='show')start(e.data.k&&e.data.k.replace(/^#/,''))});
 addEventListener('message',e=>{if(e.data==='reels-pause'){A.pause();secs[cur]&&secs[cur]._v&&secs[cur]._v.pause()}});
@@ -306,4 +321,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){A.pause();
 (function loop(){if(!started){setTimeout(loop,500);return}const a=secs[cur];if(a&&!A.paused)a._tick();requestAnimationFrame(loop)})();
 
 }).catch(()=>{document.getElementById('feed').innerHTML='<p style="padding:40vh 20px;text-align:center;color:#A9987A">تعذر تحميل النفحات، تأكد من الاتصال.</p>'});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ord]');if(!b)return;e.stopPropagation();const v=b.dataset.ord;let was='rnd';try{was=localStorage.getItem('qtm:rord')==='new'?'new':'rnd'}catch{}
+ if(v===was&&v==='new'){document.getElementById('feed').scrollTo({top:0});return}
+ try{localStorage.setItem('qtm:rord',v)}catch{}try{const h=parent!==window&&parent.reelHook;if(h&&h.reorder){h.reorder();return}}catch{}try{sessionStorage.setItem('qtm:rtop','1')}catch{}history.replaceState(null,'','#top');location.reload()},true);
 </script>
